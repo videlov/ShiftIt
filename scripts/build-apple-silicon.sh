@@ -6,14 +6,7 @@
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 OUT=$ROOT/._build
-MIN=14.0   # any macOS that runs on Apple silicon would do; ShiftIt needs nothing newer
-
-echo "== ShortcutRecorder.framework for arm64, from vendor/ShortcutRecorder"
-xcrun clang -arch arm64 -mmacosx-version-min=$MIN -dynamiclib -O2 -Wno-deprecated-declarations \
-  -install_name @loader_path/../Frameworks/ShortcutRecorder.framework/Versions/A/ShortcutRecorder \
-  -compatibility_version 1.0.0 -current_version 1.0.0 -framework Cocoa -framework Carbon \
-  "$ROOT"/vendor/ShortcutRecorder/*.m \
-  -o "$ROOT/ShiftIt/ShortcutRecorder.framework/Versions/A/ShortcutRecorder"
+MIN=26.0   # the Settings window and the app icon use Liquid Glass, new in macOS 26
 
 echo "== X11 headers, for compiling only"
 X11=$(brew --prefix 2>/dev/null || true)/include/X11

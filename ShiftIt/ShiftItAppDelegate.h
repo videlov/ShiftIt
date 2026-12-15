@@ -21,7 +21,6 @@
 #import <Cocoa/Cocoa.h>
 
 @class SIWindowManager;
-@class PreferencesWindowController;
 @class FMTHotKeyManager;
 
 @interface ShiftItAppDelegate : NSObject {

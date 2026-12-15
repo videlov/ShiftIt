@@ -1,0 +1,266 @@
+/*
+ ShiftIt: Window Organizer for OSX
+
+ This program is free software: you can redistribute it and/or modify
+ it under the terms of the GNU General Public License as published by
+ the Free Software Foundation, either version 3 of the License, or
+ (at your option) any later version.
+
+ This program is distributed in the hope that it will be useful,
+ but WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ GNU General Public License for more details.
+
+ You should have received a copy of the GNU General Public License
+ along with this program.  If not, see <http://www.gnu.org/licenses/>.
+
+ */
+
+import AppKit
+import Carbon.HIToolbox
+import Combine
+
+/// A ShiftIt action as the status menu and the Settings window show it.
+struct ShiftItActionInfo: Identifiable, Hashable {
+    /// The action identifier, also the prefix of its user defaults keys (leftKeyCode, leftModifiers).
+    let id: String
+    /// The label key in Localizable.strings, the same as the menu's.
+    let labelKey: String
+    /// The SF Symbol shown next to the action in the menu and in Settings.
+    let symbol: String
+
+    var label: String { Bundle.main.localizedString(forKey: labelKey, value: nil, table: nil) }
+}
+
+struct ShiftItActionGroup: Identifiable {
+    let title: String
+    let actions: [ShiftItActionInfo]
+
+    var id: String { title }
+}
+
+enum ShiftItActions {
+    static let groups: [ShiftItActionGroup] = [
+        ShiftItActionGroup(title: NSLocalizedString("Halves", comment: "Shortcuts section"), actions: [
+            ShiftItActionInfo(id: "left", labelKey: "Left", symbol: "rectangle.lefthalf.inset.filled"),
+            ShiftItActionInfo(id: "right", labelKey: "Right", symbol: "rectangle.righthalf.inset.filled"),
+            ShiftItActionInfo(id: "top", labelKey: "Top", symbol: "rectangle.tophalf.inset.filled"),
+            ShiftItActionInfo(id: "bottom", labelKey: "Bottom", symbol: "rectangle.bottomhalf.inset.filled"),
+        ]),
+        ShiftItActionGroup(title: NSLocalizedString("Corners", comment: "Shortcuts section"), actions: [
+            ShiftItActionInfo(id: "tl", labelKey: "Top Left", symbol: "rectangle.inset.topleft.filled"),
+            ShiftItActionInfo(id: "tr", labelKey: "Top Right", symbol: "rectangle.inset.topright.filled"),
+            ShiftItActionInfo(id: "bl", labelKey: "Bottom Left", symbol: "rectangle.inset.bottomleft.filled"),
+            ShiftItActionInfo(id: "br", labelKey: "Bottom Right", symbol: "rectangle.inset.bottomright.filled"),
+        ]),
+        ShiftItActionGroup(title: NSLocalizedString("Window", comment: "Shortcuts section"), actions: [
+            ShiftItActionInfo(id: "center", labelKey: "Center", symbol: "rectangle.center.inset.filled"),
+            ShiftItActionInfo(id: "zoom", labelKey: "Toggle Zoom",
+                              symbol: "arrow.up.backward.and.arrow.down.forward.rectangle"),
+            ShiftItActionInfo(id: "maximize", labelKey: "Maximize", symbol: "rectangle.inset.filled"),
+            ShiftItActionInfo(id: "fullScreen", labelKey: "Toggle Full Screen",
+                              symbol: "arrow.up.left.and.arrow.down.right"),
+        ]),
+        ShiftItActionGroup(title: NSLocalizedString("Size", comment: "Shortcuts section"), actions: [
+            ShiftItActionInfo(id: "increase", labelKey: "Increase", symbol: "square.resize.up"),
+            ShiftItActionInfo(id: "reduce", labelKey: "Reduce", symbol: "square.resize.down"),
+        ]),
+        ShiftItActionGroup(title: NSLocalizedString("Displays", comment: "Shortcuts section"), actions: [
+            ShiftItActionInfo(id: "nextscreen", labelKey: "Next Screen",
+                              symbol: "rectangle.trailinghalf.inset.filled.arrow.trailing"),
+            ShiftItActionInfo(id: "previousscreen", labelKey: "Previous Screen",
+                              symbol: "rectangle.leadinghalf.inset.filled.arrow.leading"),
+        ]),
+    ]
+
+    static let all: [ShiftItActionInfo] = groups.flatMap(\.actions)
+}
+
+/// The SF Symbols of the status menu, for the Objective-C part of ShiftIt.
+@objc(SIMenuSymbols)
+final class SIMenuSymbols: NSObject {
+    /// The menu bar icon: the gear shift pattern ShiftIt's icon has always shown.
+    @objc static let menuBarIcon = "gearshift.layout.sixspeed"
+    @objc static let settings = "gearshape"
+    @objc static let quit = "power"
+
+    @objc static func symbol(forAction identifier: String) -> String? {
+        ShiftItActions.all.first { $0.id == identifier }?.symbol
+    }
+}
+
+/// The shortcuts in the Settings window, and the recording of a new one.
+///
+/// Shortcuts are read from the user defaults. A change is posted as kHotKeyChangedNotification,
+/// as the old Preferences window did: the app delegate registers the hot key, updates the status
+/// menu and saves the shortcut under the same user defaults keys.
+@MainActor
+final class SettingsModel: ObservableObject {
+    @Published private(set) var shortcuts: [String: Shortcut] = [:]
+    /// The action whose shortcut is being recorded.
+    @Published private(set) var recordingAction: String?
+    /// The modifiers held down while recording.
+    @Published private(set) var recordingFlags: NSEvent.ModifierFlags = []
+    /// Set for a moment after a key without Command, Option or Control was typed.
+    @Published private(set) var rejectedAction: String?
+
+    private var eventMonitor: Any?
+    private var hotKeyModeToken: UnsafeMutableRawPointer?
+    /// A click ends the recording before the field's button sees it; this keeps that click from
+    /// starting the same recording again.
+    private var stoppedByClick: (action: String, time: TimeInterval)?
+
+    init() {
+        reload()
+    }
+
+    func reload() {
+        let defaults = UserDefaults.standard
+        var loaded: [String: Shortcut] = [:]
+        for action in ShiftItActions.all {
+            // a missing key code means no shortcut (integer(forKey:) would give 0, the A key)
+            let keyCode = (defaults.object(forKey: action.id + "KeyCode") as? NSNumber)?.intValue ?? -1
+            loaded[action.id] = Shortcut(
+                keyCode: keyCode,
+                modifiers: UInt(truncatingIfNeeded: defaults.integer(forKey: action.id + "Modifiers")))
+        }
+        shortcuts = loaded
+    }
+
+    func shortcut(for action: ShiftItActionInfo) -> Shortcut {
+        shortcuts[action.id] ?? .none
+    }
+
+    /// The other actions with the same shortcut.
+    func conflicts(for action: ShiftItActionInfo) -> [ShiftItActionInfo] {
+        let shortcut = shortcut(for: action)
+        guard !shortcut.isEmpty else { return [] }
+        return ShiftItActions.all.filter { $0.id != action.id && self.shortcut(for: $0).matches(shortcut) }
+    }
+
+    func set(_ shortcut: Shortcut, for actionID: String) {
+        shortcuts[actionID] = shortcut
+        NotificationCenter.default.post(
+            name: .hotKeyChanged, object: nil,
+            userInfo: [
+                kActionIdentifierKey: actionID,
+                kHotKeyKeyCodeKey: NSNumber(value: shortcut.keyCode),
+                kHotKeyModifiersKey: NSNumber(value: shortcut.modifiers),
+            ])
+    }
+
+    func restoreDefaultShortcuts() {
+        stopRecording()
+        guard let url = Bundle.main.url(forResource: kShiftItUserDefaults, withExtension: "plist"),
+              let defaults = NSDictionary(contentsOf: url) as? [String: Any]
+        else { return }
+
+        for action in ShiftItActions.all {
+            let keyCode = (defaults[action.id + "KeyCode"] as? NSNumber)?.intValue ?? -1
+            let modifiers = (defaults[action.id + "Modifiers"] as? NSNumber)?.uintValue ?? 0
+            set(Shortcut(keyCode: keyCode, modifiers: modifiers), for: action.id)
+        }
+    }
+
+    // MARK: Recording
+
+    func toggleRecording(_ actionID: String) {
+        if let stopped = stoppedByClick, stopped.action == actionID,
+           ProcessInfo.processInfo.systemUptime - stopped.time < 1 {
+            stoppedByClick = nil
+            return
+        }
+        stoppedByClick = nil
+
+        if recordingAction == actionID {
+            stopRecording()
+        } else {
+            startRecording(actionID)
+        }
+    }
+
+    func startRecording(_ actionID: String) {
+        stopRecording()
+
+        recordingAction = actionID
+        recordingFlags = []
+        // Turn off all hot keys while recording, ShiftIt's own and the system's, so that a
+        // shortcut already in use reaches the field (as ShortcutRecorder did).
+        hotKeyModeToken = PushSymbolicHotKeyMode(OptionBits(kHIHotKeyModeAllDisabled))
+        NotificationCenter.default.post(name: .didStartEditingHotKeysPref, object: nil)
+
+        eventMonitor = NSEvent.addLocalMonitorForEvents(
+            matching: [.keyDown, .flagsChanged, .leftMouseDown, .rightMouseDown]
+        ) { [weak self] event in
+            // local monitors run on the main thread
+            let consumed = MainActor.assumeIsolated { self?.consume(event) ?? false }
+            return consumed ? nil : event
+        }
+    }
+
+    func stopRecording() {
+        guard recordingAction != nil else { return }
+
+        if let eventMonitor {
+            NSEvent.removeMonitor(eventMonitor)
+        }
+        eventMonitor = nil
+        if let hotKeyModeToken {
+            PopSymbolicHotKeyMode(hotKeyModeToken)
+        }
+        hotKeyModeToken = nil
+        recordingAction = nil
+        recordingFlags = []
+        NotificationCenter.default.post(name: .didFinishEditingHotKeysPref, object: nil)
+    }
+
+    /// Handles an event while recording; true if it must not reach the window.
+    private func consume(_ event: NSEvent) -> Bool {
+        guard let actionID = recordingAction else { return false }
+
+        switch event.type {
+        case .flagsChanged:
+            recordingFlags = event.modifierFlags.intersection(Shortcut.modifierMask)
+            return true
+
+        case .leftMouseDown, .rightMouseDown:
+            stoppedByClick = (actionID, ProcessInfo.processInfo.systemUptime)
+            stopRecording()
+            return false
+
+        case .keyDown:
+            let flags = event.modifierFlags.intersection(Shortcut.modifierMask)
+            let keyCode = Int(event.keyCode)
+
+            if flags.isEmpty && keyCode == kVK_Escape {
+                stopRecording()
+            } else if flags.isEmpty && (keyCode == kVK_Delete || keyCode == kVK_ForwardDelete) {
+                set(.none, for: actionID)
+                stopRecording()
+            } else {
+                let shortcut = Shortcut(keyCode: keyCode, modifiers: UInt(flags.rawValue))
+                if shortcut.isUsable {
+                    set(shortcut, for: actionID)
+                    stopRecording()
+                } else {
+                    reject(actionID)
+                }
+            }
+            return true
+
+        default:
+            return false
+        }
+    }
+
+    private func reject(_ actionID: String) {
+        NSSound.beep()
+        rejectedAction = actionID
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .seconds(1.6))
+            if self?.rejectedAction == actionID {
+                self?.rejectedAction = nil
+            }
+        }
+    }
+}

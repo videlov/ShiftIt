@@ -72,7 +72,7 @@
                     <modifierMask key="keyEquivalentModifierMask"/>
                 </menuItem>
                 <menuItem isSeparatorItem="YES" id="793"/>
-                <menuItem title="Preferences" keyEquivalent="," id="558">
+                <menuItem title="Settings…" keyEquivalent="," id="558">
                     <connections>
                         <action selector="showPreferences:" target="494" id="760"/>
                     </connections>

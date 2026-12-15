@@ -22,7 +22,7 @@
 #import "ShiftItApp.h"
 #import "WindowGeometryShiftItAction.h"
 #import "DefaultShiftItActions.h"
-#import "PreferencesWindowController.h"
+#import "ShiftIt-Swift.h"
 #import "AXWindowDriver.h"
 #import "FMT/FMTNSFileManager+DirectoryLocations.h"
 
@@ -58,14 +58,22 @@ NSString *const kAXDriverDelayBetweenOperationsPrefKey = @"axdriver_delayBetween
 // notifications
 NSString *const kShowPreferencesRequestNotification = @"org.shiftitapp.shiftit.notifiactions.showPreferences";
 
-// icon
-NSString *const kSIIconName = @"ShiftItMenuIcon";
-NSString *const kSIReversedIconName = @"ShiftItMenuIconReversed";
+// hot keys: the user defaults keys are <action identifier><suffix>
+NSString *const kKeyCodePrefKeySuffix = @"KeyCode";
+NSString *const kModifiersPrefKeySuffix = @"Modifiers";
+
+// sent by the Settings window
+NSString *const kDidFinishEditingHotKeysPrefNotification = @"kEnableActionsRequestNotification";
+NSString *const kDidStartEditingHotKeysPrefNotification = @"kDisableActionsRequestNotification";
+NSString *const kHotKeyChangedNotification = @"kHotKeyChangedNotification";
+NSString *const kActionIdentifierKey = @"kActionIdentifierKey";
+NSString *const kHotKeyKeyCodeKey = @"kHotKeyKeyCodeKey";
+NSString *const kHotKeyModifiersKey = @"kHotKeyModifiersKey";
+
+// the modifiers a menu item shows; stored shortcuts can carry more flags (fn for the arrow keys)
+static const NSUInteger kSIMenuModifierMask = NSEventModifierFlagControl | NSEventModifierFlagOption | NSEventModifierFlagShift | NSEventModifierFlagCommand;
 
 NSString *const kUsageStatisticsFileName = @"usage-statistics.plist";
-
-// the size that should be reserved for the menu item in the system menu in px
-NSInteger const kSIMenuItemSize = 30;
 
 NSInteger const kSIMenuUITagPrefix = 2000;
 
@@ -235,6 +243,10 @@ NSDictionary *allShiftActions = nil;
 
 - (void)handleShowPreferencesRequest_:(NSNotification *)notification;
 
+- (void)userDefaultsDidChange_:(NSNotification *)notification;
+
+- (void)setMenuItemImages_;
+
 - (void)shiftItActionHotKeyChanged_:(NSNotification *)notification;
 
 - (void)handleActionsStateChangeRequest_:(NSNotification *)notification;
@@ -245,7 +257,7 @@ NSDictionary *allShiftActions = nil;
 
 @implementation ShiftItAppDelegate {
 @private
-    PreferencesWindowController *preferencesController_;
+    SISettingsWindowController *settingsController_;
     FMTHotKeyManager *hotKeyManager_;
     SIWindowManager *windowManager_;
 
@@ -286,7 +298,7 @@ NSDictionary *allShiftActions = nil;
     [allShiftActions release];
     [windowManager_ release];
     [allHotKeys_ release];
-    [preferencesController_ release];
+    [settingsController_ release];
     [usageStatistics_ release];
 
     [super dealloc];
@@ -456,10 +468,11 @@ NSDictionary *allShiftActions = nil;
     windowManager_ = [[SIWindowManager alloc] initWithDrivers:[NSArray arrayWithArray:drivers]];
 
     [self initializeActions_];
+    [self setMenuItemImages_];
     [self updateMenuBarIcon_];
 
-    NSUserDefaultsController *userDefaultsController = [NSUserDefaultsController sharedUserDefaultsController];
-    [userDefaultsController addObserver:self forKeyPath:FMTStr(@"values.%@", kShowMenuPrefKey) options:0 context:self];
+    // the Settings window writes the user defaults directly
+    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(userDefaultsDidChange_:) name:NSUserDefaultsDidChangeNotification object:nil];
 
     for (ShiftItAction *action in [allShiftActions allValues]) {
         NSString *identifier = [action identifier];
@@ -502,40 +515,58 @@ NSDictionary *allShiftActions = nil;
     return NO;
 }
 
-- (void)observeValueForKeyPath:(NSString *)keyPath ofObject:(id)object change:(NSDictionary *)change context:(void *)context {
-    if ([FMTStr(@"values.%@", kShowMenuPrefKey) isEqualToString:keyPath]) {
-        [self updateMenuBarIcon_];
+static void SISetMenuItemSymbol(NSMenuItem *item, NSString *symbol) {
+    [item setImage:symbol ? [NSImage imageWithSystemSymbolName:symbol accessibilityDescription:nil] : nil];
+    // from macOS 27, AppKit decides whether menu item images show, and in this menu it hides them
+    if (@available(macOS 27.0, *)) {
+        [item setPreferredImageVisibility:NSMenuItemImageVisibilityVisible];
     }
+}
+
+- (void)userDefaultsDidChange_:(NSNotification *)notification {
+    // posted on the thread that changed the defaults; the status item belongs to the main thread
+    [self performSelectorOnMainThread:@selector(updateMenuBarIcon_) withObject:nil waitUntilDone:NO];
 }
 
 - (void)updateMenuBarIcon_ {
     BOOL showIconInMenuBar = [[NSUserDefaults standardUserDefaults] boolForKey:kShowMenuPrefKey];
     NSStatusBar *statusBar = [NSStatusBar systemStatusBar];
 
-    if (showIconInMenuBar) {
-        if (!statusItem_) {
-            NSImage *icon = [NSImage imageNamed:kSIIconName];
-            [icon setTemplate:YES];
-            
-            statusItem_ = [[statusBar statusItemWithLength:kSIMenuItemSize] retain];
-            [statusItem_ setMenu:statusMenu_];
-            [statusItem_ setImage:icon];
-            [statusItem_ setHighlightMode:YES];
-        }
-    } else {
+    if (showIconInMenuBar && !statusItem_) {
+        // an SF Symbol is a template image: the menu bar tints it
+        NSImageSymbolConfiguration *config = [NSImageSymbolConfiguration configurationWithPointSize:16 weight:NSFontWeightSemibold];
+        NSImage *icon = [[NSImage imageWithSystemSymbolName:[SIMenuSymbols menuBarIcon] accessibilityDescription:@"ShiftIt"] imageWithSymbolConfiguration:config];
+
+        statusItem_ = [[statusBar statusItemWithLength:NSSquareStatusItemLength] retain];
+        [statusItem_ setMenu:statusMenu_];
+        [[statusItem_ button] setImage:icon];
+    } else if (!showIconInMenuBar && statusItem_) {
         [statusBar removeStatusItem:statusItem_];
-        [statusItem_ autorelease];
+        [statusItem_ release];
         statusItem_ = nil;
     }
 }
 
+- (void)setMenuItemImages_ {
+    for (NSMenuItem *item in [statusMenu_ itemArray]) {
+        NSString *symbol = nil;
+        if ([item action] == @selector(showPreferences:)) {
+            symbol = [SIMenuSymbols settings];
+        } else if ([item action] == @selector(terminate:)) {
+            symbol = [SIMenuSymbols quit];
+        }
+        if (symbol) {
+            SISetMenuItemSymbol(item, symbol);
+        }
+    }
+}
+
 - (IBAction)showPreferences:(id)sender {
-    if (!preferencesController_) {
-        preferencesController_ = [[PreferencesWindowController alloc] init];
+    if (!settingsController_) {
+        settingsController_ = [[SISettingsWindowController alloc] init];
     }
 
-    [preferencesController_ showPreferences:sender];
-    [NSApp activateIgnoringOtherApps:YES];
+    [settingsController_ showSettings];
 }
 
 - (void)updateStatusMenuShortcutForAction_:(ShiftItAction *)action keyCode:(NSInteger)keyCode modifiers:(NSUInteger)modifiers {
@@ -549,14 +580,15 @@ NSDictionary *allShiftActions = nil;
     [menuItem setRepresentedObject:[action identifier]];
     [menuItem setAction:@selector(shiftItMenuAction_:)];
 
+    SISetMenuItemSymbol(menuItem, [SIMenuSymbols symbolForAction:[action identifier]]);
+
     if (keyCode != -1) {
-        NSString *keyCodeString = SRStringForKeyCode(keyCode);
-        if (!keyCodeString) {
-            FMTLogInfo(@"Unable to get string representation for a key code: %ld", keyCode);
-            keyCodeString = @"";
+        NSString *keyEquivalent = [SIKeyboard keyEquivalentForKeyCode:keyCode];
+        if ([keyEquivalent length] == 0) {
+            FMTLogInfo(@"Unable to get a key equivalent for a key code: %ld", keyCode);
         }
-        [menuItem setKeyEquivalent:[keyCodeString lowercaseString]];
-        [menuItem setKeyEquivalentModifierMask:modifiers];
+        [menuItem setKeyEquivalent:keyEquivalent];
+        [menuItem setKeyEquivalentModifierMask:modifiers & kSIMenuModifierMask];
     } else {
         [menuItem setKeyEquivalent:@""];
         [menuItem setKeyEquivalentModifierMask:0];
