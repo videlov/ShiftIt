@@ -1,5 +1,6 @@
 #!/bin/bash
-# Build ShiftIt natively for Apple silicon (arm64), signed ad hoc.
+# Build ShiftIt natively for Apple silicon (arm64), signed with the certificate
+# "Local Code Signing" when the keychain has it, else ad hoc (see APPLE-SILICON.md).
 # Needs Xcode and the X11 headers from Homebrew (brew install libx11): the X11 driver needs
 # them only to compile; at runtime it loads libX11 itself, and ShiftIt works without it.
 # Output: ._build/Release/ShiftIt.app (._build is in .gitignore). See APPLE-SILICON.md.
@@ -24,6 +25,16 @@ if ! xcodebuild -project "$ROOT/ShiftIt/ShiftIt.xcodeproj" -target ShiftIt -conf
 fi
 
 APP=$OUT/Release/ShiftIt.app
+# The Accessibility permission belongs to the signature: builds signed with the same
+# certificate keep it, while an ad-hoc signature changes with every build.
+IDENTITY=${SIGN_IDENTITY:-Local Code Signing}
+CERT=$(security find-certificate -c "$IDENTITY" -Z 2>/dev/null | awk '/SHA-1/ {print $NF; exit}' || true)
+if [ -n "$CERT" ]; then
+  echo "== signing with \"$IDENTITY\""
+  codesign --force --timestamp=none --preserve-metadata=entitlements --sign "$CERT" "$APP"
+else
+  echo "== no certificate \"$IDENTITY\" in the keychain: signed ad hoc"
+fi
 codesign --verify --deep --strict "$APP"
 echo "Built $APP"
 find "$APP" -type f -perm -u+x | while read -r f; do a=$(lipo -archs "$f" 2>/dev/null) && echo "  $a  ${f#"$APP"/}"; done

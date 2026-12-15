@@ -1,6 +1,6 @@
-# ShiftIt 2.0.0 for Apple silicon, in Liquid Glass
+# ShiftIt 2 for Apple silicon, in Liquid Glass
 
-This branch (`liquid-glass`) is ShiftIt 2.0.0: ShiftIt 1.6.6, tag `version-1.6.6` of
+This branch (`liquid-glass`) is ShiftIt 2: ShiftIt 1.6.6, tag `version-1.6.6` of
 [fikovnik/ShiftIt](https://github.com/fikovnik/ShiftIt), rebuilt natively for arm64 and
 redesigned for macOS 26 and later. The original 1.6.6 build is Intel-only: it runs under
 Rosetta, and macOS 27 warns that it will not open in macOS 28. Built and tested on
@@ -20,7 +20,7 @@ without the redesign, for macOS 14 and later.
   Delete removes the shortcut, Esc keeps it, and two actions with the same shortcut are
   marked. General also offers the hidden setting that cycles Left, Right, Top and Bottom
   through half, a third and two thirds of the screen. The include-drawers checkbox is gone:
-  nothing read its key.
+  nothing read its key. The GitHub link in General leads to this repository.
 - **App icon**: a Liquid Glass icon (`ShiftIt/AppIcon.icon`), the menu bar icon scaled up: a
   frosted white plate with the shift pattern in blue, on a light blue background.
   `scripts/make-app-icon.swift` writes its layers; Icon Composer can refine them.
@@ -32,13 +32,13 @@ without the redesign, for macOS 14 and later.
 
 ## Changes from 1.6.6 on both branches
 
-- **Sparkle removed**: the bundled Sparkle 1.5b6 was Intel-only, and ShiftIt gets no more
-  updates. Removed with it: the "Check for Updates" menu item, the two update controls in
+- **Sparkle removed**: the bundled Sparkle 1.5b6 was Intel-only, and its update feed, from
+  the original project, ends at 1.6.6. Removed with it: the "Check for Updates" menu item, the two update controls in
   Preferences and the `SU*` keys in `ShiftIt-Info.plist`.
 - **Hot-key dispatch fixed for arm64** (`FMT/FMTHotKeyManager.m`): `objc_msgSend` was
   called without a cast. arm64 has no variadic prototype for it (variadic arguments go on
   the stack there), so it is now cast to the handler's type.
-- Deployment target 26.0 (14.0 on `apple-silicon`), arm64 only, signed ad hoc. The bundle ID
+- Deployment target 26.0 (14.0 on `apple-silicon`), arm64 only. The bundle ID
   `org.shiftitapp.ShiftIt` is unchanged, so existing preferences and shortcuts carry over.
 
 ## Build
@@ -48,23 +48,57 @@ needs them only to compile; at runtime it loads libX11 itself.
 
     scripts/build-apple-silicon.sh    # builds ._build/Release/ShiftIt.app
 
-## Install
+## Signing
+
+macOS ties ShiftIt's Accessibility permission to its signature. An ad-hoc signature changes
+with every build, so each new build needs the permission again; builds signed with the same
+certificate keep it. The build script signs with the certificate "Local Code Signing" when
+the keychain has it (`SIGN_IDENTITY=<name>` picks another one), and ad hoc otherwise. The
+releases from 2.0.0 on are signed with it. To make such a certificate, self-signed and valid
+for 20 years, with macOS's own `/usr/bin/openssl` (LibreSSL):
+
+    cat > req.cnf <<'EOF'
+    [ req ]
+    distinguished_name = dn
+    prompt = no
+    x509_extensions = ext
+    [ dn ]
+    CN = Local Code Signing
+    [ ext ]
+    basicConstraints = critical, CA:false
+    keyUsage = critical, digitalSignature
+    extendedKeyUsage = critical, codeSigning
+    subjectKeyIdentifier = hash
+    EOF
+    /usr/bin/openssl req -x509 -newkey rsa:2048 -nodes -days 7300 -config req.cnf \
+      -set_serial 0x$(/usr/bin/openssl rand -hex 8) -keyout key.pem -out cert.pem
+    /usr/bin/openssl pkcs12 -export -inkey key.pem -in cert.pem -name "Local Code Signing" -out id.p12
+    security import id.p12 -k ~/Library/Keychains/login.keychain-db -T /usr/bin/codesign
+    rm key.pem id.p12
+
+codesign signs with it although macOS does not trust it, and asks for no password. The
+signature then names the certificate: `codesign -d -r- ShiftIt.app` shows
+`certificate leaf = H"…"`, the same for every build.
+
+## Install and update
 
 1. Quit ShiftIt and replace `/Applications/ShiftIt.app` with the new build.
-2. Run `tccutil reset Accessibility org.shiftitapp.ShiftIt`: the old Accessibility grant
-   belongs to the old signature. An ad-hoc signature changes with every build, so do this
-   after each rebuild.
-3. Start ShiftIt, switch it on in System Settings → Privacy & Security → Accessibility
+2. If the installed ShiftIt was signed differently (ad hoc, or with another certificate), run
+   `tccutil reset Accessibility org.shiftitapp.ShiftIt`: the old Accessibility grant belongs
+   to the old signature.
+3. Start ShiftIt. After a reset, switch it on in System Settings → Privacy & Security →
+   Accessibility
    (`open "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"`),
    then click **Recheck** in ShiftIt's dialog. The dialog's "Open System Preferences"
    button does not reach that page on current macOS.
 
-ShiftIt has no updater (see Sparkle above). To update, install a newer release or build in
-the same way. Each build has a new ad-hoc signature, so steps 2 and 3 are needed every time.
+ShiftIt has no updater (see Sparkle above): to update, install a newer release or build as
+above. When both are signed with the same certificate, ShiftIt keeps its Accessibility
+permission, so there is nothing to reset or switch on.
 
-The release `v2.0.0` holds this branch's build as a zip, and `v1.6.6-arm64` the
-`apple-silicon` build. Browsers quarantine downloads, and Gatekeeper refuses ad-hoc-signed
-apps from the internet, so download with `gh release download v2.0.0 -R videlov/ShiftIt`, or run
+The latest release holds this branch's build as a zip, and `v1.6.6-arm64` the
+`apple-silicon` build. Browsers quarantine downloads, and Gatekeeper refuses apps that Apple
+has not notarized, so download with `gh release download -R videlov/ShiftIt`, or run
 `xattr -dr com.apple.quarantine ShiftIt.app` after unzipping.
 
 ## License
