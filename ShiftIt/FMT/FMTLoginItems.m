@@ -131,9 +131,11 @@
 			Boolean foundIt = CFEqual(URL, URLToApp);
 			CFRelease(URL);
 			
-			if (foundIt)
+			// stop at this app's item, not at the first item that resolves
+			if (foundIt) {
 				existingItem = item;
-			break;
+				break;
+			}
 		}
 	}
 	
