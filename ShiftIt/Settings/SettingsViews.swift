@@ -122,7 +122,7 @@ private struct GeneralPage: View {
 
             Section {
                 HStack {
-                    Link(destination: URL(string: "https://github.com/fikovnik/ShiftIt")!) {
+                    Link(destination: URL(string: "https://github.com/videlov/ShiftIt")!) {
                         Label("ShiftIt on GitHub", systemImage: "arrow.up.forward.square")
                     }
                     Spacer()
