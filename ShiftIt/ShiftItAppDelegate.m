@@ -533,13 +533,10 @@ static void SISetMenuItemSymbol(NSMenuItem *item, NSString *symbol) {
     NSStatusBar *statusBar = [NSStatusBar systemStatusBar];
 
     if (showIconInMenuBar && !statusItem_) {
-        // an SF Symbol is a template image: the menu bar tints it
-        NSImageSymbolConfiguration *config = [NSImageSymbolConfiguration configurationWithPointSize:16 weight:NSFontWeightSemibold];
-        NSImage *icon = [[NSImage imageWithSystemSymbolName:[SIMenuSymbols menuBarIcon] accessibilityDescription:@"ShiftIt"] imageWithSymbolConfiguration:config];
-
-        statusItem_ = [[statusBar statusItemWithLength:NSSquareStatusItemLength] retain];
+        statusItem_ = [[statusBar statusItemWithLength:NSVariableStatusItemLength] retain];
         [statusItem_ setMenu:statusMenu_];
-        [[statusItem_ button] setImage:icon];
+        // the shift pattern on a plate, a template image: the menu bar tints it
+        [[statusItem_ button] setImage:[SIMenuSymbols menuBarImage]];
     } else if (!showIconInMenuBar && statusItem_) {
         [statusBar removeStatusItem:statusItem_];
         [statusItem_ release];

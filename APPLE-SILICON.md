@@ -9,8 +9,9 @@ without the redesign, for macOS 14 and later.
 
 ## Liquid Glass redesign
 
-- **Menu bar and menu**: SF Symbols instead of the PNG icon: the gear shift pattern
-  (`gearshift.layout.sixspeed`) in the menu bar and a symbol for each action in the menu.
+- **Menu bar and menu**: instead of the PNG icon, the gear shift pattern on a rounded plate,
+  drawn as a template image (`SIMenuSymbols.menuBarImage`), and an SF Symbol for each action
+  in the menu.
   macOS 27 hides menu item images by default, so the items ask to show them. Preferences is
   now **Settings…**.
 - **Settings window**: SwiftUI (`ShiftIt/Settings`), with toolbar tabs General, Shortcuts,
@@ -20,8 +21,9 @@ without the redesign, for macOS 14 and later.
   marked. General also offers the hidden setting that cycles Left, Right, Top and Bottom
   through half, a third and two thirds of the screen. The include-drawers checkbox is gone:
   nothing read its key.
-- **App icon**: a Liquid Glass icon (`ShiftIt/AppIcon.icon`) with the gear shift knob of the
-  old icon. `scripts/make-app-icon.swift` writes its layers; Icon Composer can refine them.
+- **App icon**: a Liquid Glass icon (`ShiftIt/AppIcon.icon`), the menu bar icon scaled up: a
+  frosted white plate with the shift pattern in blue, on a light blue background.
+  `scripts/make-app-icon.swift` writes its layers; Icon Composer can refine them.
 - **ShortcutRecorder removed**: the Settings window records shortcuts itself, and
   `FMTHotKeyManager` converts modifiers to Carbon flags as ShortcutRecorder did.
 

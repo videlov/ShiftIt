@@ -76,11 +76,40 @@ enum ShiftItActions {
     static let all: [ShiftItActionInfo] = groups.flatMap(\.actions)
 }
 
-/// The SF Symbols of the status menu, for the Objective-C part of ShiftIt.
+/// The menu bar icon and the SF Symbols of the status menu, for the Objective-C part of ShiftIt.
 @objc(SIMenuSymbols)
 final class SIMenuSymbols: NSObject {
-    /// The menu bar icon: the gear shift pattern ShiftIt's icon has always shown.
-    @objc static let menuBarIcon = "gearshift.layout.sixspeed"
+    /// The menu bar icon: the gear shift pattern ShiftIt's icon has always shown, on a rounded plate.
+    /// It is drawn, because the SF Symbol `gearshift.layout.sixspeed` stands taller than the other
+    /// menu bar icons. As a template image it takes the menu bar's colour.
+    @objc static func menuBarImage() -> NSImage {
+        let image = NSImage(size: NSSize(width: 22, height: 15), flipped: false) { rect in
+            NSColor.black.set()
+            let plate = NSBezierPath(roundedRect: rect.insetBy(dx: 0.75, dy: 0.75), xRadius: 4, yRadius: 4)
+            plate.lineWidth = 1.5
+            plate.stroke()
+
+            // three gates joined by a bar across the middle
+            let gates = rect.insetBy(dx: 5, dy: 3.75)
+            let line: CGFloat = 1.5
+            let left = gates.minX + line / 2, right = gates.maxX - line / 2
+            let bottom = gates.minY + line / 2, top = gates.maxY - line / 2
+            let pattern = NSBezierPath()
+            pattern.lineWidth = line
+            pattern.lineCapStyle = .round
+            for x in [left, (left + right) / 2, right] {
+                pattern.move(to: NSPoint(x: x, y: bottom))
+                pattern.line(to: NSPoint(x: x, y: top))
+            }
+            pattern.move(to: NSPoint(x: left, y: gates.midY))
+            pattern.line(to: NSPoint(x: right, y: gates.midY))
+            pattern.stroke()
+            return true
+        }
+        image.isTemplate = true
+        image.accessibilityDescription = "ShiftIt"
+        return image
+    }
     @objc static let settings = "gearshape"
     @objc static let quit = "power"
 
