@@ -1,6 +1,9 @@
 <h1><img src="https://raw.github.com/fikovnik/ShiftIt/develop/artwork/ShiftIt.png" width="72" height="72" valign="middle"/>ShiftIt <a href="https://travis-ci.org/fikovnik/ShiftIt"><img src="https://travis-ci.org/fikovnik/ShiftIt.svg" valign="middle" alt="Build Status"/></a></h1>
 
-> **Branch `liquid-glass`:** ShiftIt 2, rebuilt natively for Apple silicon and redesigned in Liquid Glass for macOS 26 and later. See [APPLE-SILICON.md](APPLE-SILICON.md).
+> **This repository** has ShiftIt rebuilt natively for Apple silicon, in two branches:
+>
+> - [`liquid-glass`](https://github.com/videlov/ShiftIt/tree/liquid-glass): **ShiftIt 2**, redesigned in Liquid Glass for macOS 26 and later, with a new menu bar icon, a SwiftUI Settings window and a new app icon. [Latest release](https://github.com/videlov/ShiftIt/releases/latest), [APPLE-SILICON.md](https://github.com/videlov/ShiftIt/blob/liquid-glass/APPLE-SILICON.md).
+> - [`apple-silicon`](https://github.com/videlov/ShiftIt/tree/apple-silicon): **ShiftIt 1.6.6** as it was, rebuilt for arm64, for macOS 14 and later. Release [v1.6.6-arm64](https://github.com/videlov/ShiftIt/releases/tag/v1.6.6-arm64), [APPLE-SILICON.md](https://github.com/videlov/ShiftIt/blob/apple-silicon/APPLE-SILICON.md).
 
 *Managing window size and position in OSX*
 
@@ -17,11 +20,11 @@ Change logs: change logs are versioned in the [repository](https://github.com/fi
 
 ## Download
 
-A binary build for OSX 10.7+ is available in [releases](https://github.com/fikovnik/ShiftIt/releases).
+Builds for Apple silicon are in the [releases](https://github.com/videlov/ShiftIt/releases) of this repository: ShiftIt 2 for macOS 26 and later, and ShiftIt 1.6.6 for macOS 14 and later. The original builds for OSX 10.7 and later, Intel only, are in the [releases of fikovnik/ShiftIt](https://github.com/fikovnik/ShiftIt/releases).
 
 ## Installation
 
-Please note, because the binary is not signed, you'll have to "right click" on the application, click "Open", and subsequently click "Open" in the dialog that appears.  You only have to do this the first time you launch the newly-downloaded application.
+The builds here are not notarized, so Gatekeeper blocks a copy downloaded in a browser. Download with `gh release download -R videlov/ShiftIt` instead (add `v1.6.6-arm64` for 1.6.6), or run `xattr -dr com.apple.quarantine ShiftIt.app` after unzipping. Then move ShiftIt to /Applications, start it and switch it on in System Settings → Privacy & Security → Accessibility. APPLE-SILICON.md has the details.
 
 ## User guide
 
