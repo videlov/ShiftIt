@@ -1,6 +1,6 @@
 <h1><img src="https://raw.github.com/fikovnik/ShiftIt/develop/artwork/ShiftIt.png" width="72" height="72" valign="middle"/>ShiftIt <a href="https://travis-ci.org/fikovnik/ShiftIt"><img src="https://travis-ci.org/fikovnik/ShiftIt.svg" valign="middle" alt="Build Status"/></a></h1>
 
-> **Branch `apple-silicon`:** ShiftIt 1.6.6 rebuilt natively for Apple silicon. See [APPLE-SILICON.md](APPLE-SILICON.md).
+> **Branch `liquid-glass`:** ShiftIt 2.0.0, rebuilt natively for Apple silicon and redesigned in Liquid Glass for macOS 26 and later. See [APPLE-SILICON.md](APPLE-SILICON.md).
 
 *Managing window size and position in OSX*
 

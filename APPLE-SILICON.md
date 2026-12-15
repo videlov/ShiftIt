@@ -1,6 +1,6 @@
-# ShiftIt 1.6.6 for Apple silicon, in Liquid Glass
+# ShiftIt 2.0.0 for Apple silicon, in Liquid Glass
 
-This branch (`liquid-glass`) is ShiftIt 1.6.6, tag `version-1.6.6` of
+This branch (`liquid-glass`) is ShiftIt 2.0.0: ShiftIt 1.6.6, tag `version-1.6.6` of
 [fikovnik/ShiftIt](https://github.com/fikovnik/ShiftIt), rebuilt natively for arm64 and
 redesigned for macOS 26 and later. The original 1.6.6 build is Intel-only: it runs under
 Rosetta, and macOS 27 warns that it will not open in macOS 28. Built and tested on
@@ -26,6 +26,9 @@ without the redesign, for macOS 14 and later.
   `scripts/make-app-icon.swift` writes its layers; Icon Composer can refine them.
 - **ShortcutRecorder removed**: the Settings window records shortcuts itself, and
   `FMTHotKeyManager` converts modifiers to Carbon flags as ShortcutRecorder did.
+- **Open at login** (`FMT/FMTLoginItems.m`): the switch showed off whenever another login
+  item came first, even with ShiftIt in the list: the lookup stopped at the first item it
+  could resolve. It now searches the whole list.
 
 ## Changes from 1.6.6 on both branches
 
@@ -56,9 +59,12 @@ needs them only to compile; at runtime it loads libX11 itself.
    then click **Recheck** in ShiftIt's dialog. The dialog's "Open System Preferences"
    button does not reach that page on current macOS.
 
-The release `v1.6.6-arm64` holds the `apple-silicon` build as a zip. Browsers quarantine downloads,
-and Gatekeeper refuses ad-hoc-signed apps from the internet, so download it with
-`gh release download v1.6.6-arm64 -R videlov/ShiftIt`, or run
+ShiftIt has no updater (see Sparkle above). To update, install a newer release or build in
+the same way. Each build has a new ad-hoc signature, so steps 2 and 3 are needed every time.
+
+The release `v2.0.0` holds this branch's build as a zip, and `v1.6.6-arm64` the
+`apple-silicon` build. Browsers quarantine downloads, and Gatekeeper refuses ad-hoc-signed
+apps from the internet, so download with `gh release download v2.0.0 -R videlov/ShiftIt`, or run
 `xattr -dr com.apple.quarantine ShiftIt.app` after unzipping.
 
 ## License
