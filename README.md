@@ -1,42 +1,26 @@
-<h1><img src="https://raw.github.com/fikovnik/ShiftIt/develop/artwork/ShiftIt.png" width="72" height="72" valign="middle"/>ShiftIt <a href="https://travis-ci.org/fikovnik/ShiftIt"><img src="https://travis-ci.org/fikovnik/ShiftIt.svg" valign="middle" alt="Build Status"/></a></h1>
+<h1><img src="docs/icon.png" width="72" height="72" valign="middle"/> ShiftIt</h1>
 
-> **This repository** has ShiftIt rebuilt natively for Apple silicon, in two branches:
+*Managing window size and position in macOS*
+
+> **This repository** continues [fikovnik/ShiftIt](https://github.com/fikovnik/ShiftIt), which is looking for a new maintainer ([#296](https://github.com/fikovnik/ShiftIt/issues/296)) and has had no release since 1.6.6 in 2018. `master` is **ShiftIt 2**: rebuilt natively for Apple silicon and redesigned in Liquid Glass for macOS 26 and later, with a new menu bar icon, a SwiftUI Settings window, a new app icon, and the actions for thirds and sixths of the screen from the original's `master`. [APPLE-SILICON.md](APPLE-SILICON.md) has the details.
 >
-> - [`liquid-glass`](https://github.com/videlov/ShiftIt/tree/liquid-glass): **ShiftIt 2**, redesigned in Liquid Glass for macOS 26 and later, with a new menu bar icon, a SwiftUI Settings window and a new app icon. [Latest release](https://github.com/videlov/ShiftIt/releases/latest), [APPLE-SILICON.md](https://github.com/videlov/ShiftIt/blob/liquid-glass/APPLE-SILICON.md).
-> - [`apple-silicon`](https://github.com/videlov/ShiftIt/tree/apple-silicon): **ShiftIt 1.6.6** as it was, rebuilt for arm64, for macOS 14 and later. Release [v1.6.6-arm64](https://github.com/videlov/ShiftIt/releases/tag/v1.6.6-arm64), [APPLE-SILICON.md](https://github.com/videlov/ShiftIt/blob/apple-silicon/APPLE-SILICON.md).
-
-*Managing window size and position in OSX*
-
-# Looking for a new maintainer #[296](https://github.com/fikovnik/ShiftIt/issues/296).
-
-This project is looking for a new maintainer. Until that transition is completed, **there will likely not be further development on this project**. 
-
-## Alternatives
-
-A highly recommended alternative to ShiftIt that can be implemented using [Hammerspoon](http://hammerspoon.org).
-
-You can use the <img src="https://raw.githubusercontent.com/Hammerspoon/hammerspoon/master/Hammerspoon/Images.xcassets/AppIcon.appiconset/icon_16x16%402x.png" height="18" valign="middle" /> [ShiftIt Spoon](https://github.com/peterklijn/hammerspoon-shiftit) which implements the ShiftIt functionality in Hammerspoon.
-
-Additionally there is a step-by-step guide to replicating ShiftIt's features using Hammerspoon yourself: https://github.com/fikovnik/ShiftIt/wiki/The-Hammerspoon-Alternative
-
+> **ShiftIt 1.6.6** as it was, rebuilt for Apple silicon for macOS 14 and later, is the release [v1.6.6-arm64](https://github.com/videlov/ShiftIt/releases/tag/v1.6.6-arm64), from the branch [`apple-silicon`](https://github.com/videlov/ShiftIt/tree/apple-silicon).
 
 # About
 
-**Looking for a new maintainer #[296](https://github.com/fikovnik/ShiftIt/issues/296).**
-
-ShiftIt is an application for OSX that allows you to quickly manipulate window position and size using keyboard shortcuts.
-It intends to become a full featured window organizer for OSX.
+ShiftIt is an application for macOS that allows you to quickly manipulate window position and size using keyboard shortcuts.
+It intends to become a full featured window organizer for macOS.
 It is a complete rewrite of the original [ShiftIt](http://code.google.com/p/shiftit/) by Aravindkumar Rajendiran which is not longer under development.
-For discussing any sort of stuff about this app, please create a [new issue](https://github.com/fikovnik/ShiftIt/issues).
+For discussing any sort of stuff about this app, please create a [new issue](https://github.com/videlov/ShiftIt/issues).
 
 License: [GNU General Public License v3](http://www.gnu.org/licenses/gpl.html)
 
-Change logs: change logs are versioned in the [repository](https://github.com/fikovnik/ShiftIt/tree/develop/release) as well.
+Change logs: the [releases](https://github.com/videlov/ShiftIt/releases) have the notes of ShiftIt 2, and the [release](release) folder those of the original project up to 1.6.6.
 
 
 ## Download
 
-Builds for Apple silicon are in the [releases](https://github.com/videlov/ShiftIt/releases) of this repository: ShiftIt 2 for macOS 26 and later, and ShiftIt 1.6.6 for macOS 14 and later. The original builds for OSX 10.7 and later, Intel only, are in the [releases of fikovnik/ShiftIt](https://github.com/fikovnik/ShiftIt/releases).
+Builds for Apple silicon are in the [releases](https://github.com/videlov/ShiftIt/releases) of this repository: ShiftIt 2 for macOS 26 and later, and ShiftIt 1.6.6 for macOS 14 and later. The original builds for OSX 10.7 and later, Intel only, are in the [releases of fikovnik/ShiftIt](https://github.com/fikovnik/ShiftIt/releases). ShiftIt 2.0.1 does not have the thirds and sixths yet.
 
 ## Installation
 
@@ -46,9 +30,13 @@ The builds here are not notarized, so Gatekeeper blocks a copy downloaded in a b
 
 ShiftIt installs itself in the menu bar (optionally it can be completely hidden).
 It provides a set of actions that manipulates windows positions and sizes.
-Following is an example of list of actions available:
+Its menu lists the actions with their shortcuts:
 
-![Screenshot Menu](https://raw.github.com/fikovnik/ShiftIt/develop/docs/schreenshot-menu.png)
+<img src="docs/menu.png" width="254" alt="The ShiftIt menu"/>
+
+Settings → Shortcuts lists them too. Click a shortcut to record a new one: Delete clears it, Esc keeps the old one, and a shortcut that two actions share is marked. The other tabs hold the remaining options.
+
+<img src="docs/settings.png" width="420" alt="Settings, Shortcuts"/>
 
 Normally, all Cocoa windows and X11 windows are supported.
 Some applications might not work correctly or not at all.
@@ -57,9 +45,8 @@ If you find any problem not mentioned there, please submit an issue.
 
 ## Requirements
 
-* OSX 10.7+, 64-bit
-
-The primary development is done on OSX 10.10, but it should be running under OSX 10.7 as well.
+* ShiftIt 2: macOS 26 or later on Apple silicon
+* ShiftIt 1.6.6 ([v1.6.6-arm64](https://github.com/videlov/ShiftIt/releases/tag/v1.6.6-arm64)): macOS 14 or later on Apple silicon
 
 ## FAQ
 ##### How do I turn on/off windows cycling sizes with multiple hotkey presses?
@@ -68,7 +55,7 @@ If this feature is on, snapping to the left side of the screen (and top, bottom,
 
 If the feature is off, additional snappings will have no effect and the window will remain at half of the screen.
 
-Currently, the only way to accomplish this is by running commands on the command line.  To turn the feature on, run:
+Settings → General has a switch for it. On the command line, to turn the feature on, run:
 ```
 defaults write org.shiftitapp.ShiftIt multipleActionsCycleWindowSizes YES
 ```
@@ -79,7 +66,7 @@ defaults write org.shiftitapp.ShiftIt multipleActionsCycleWindowSizes NO
 
 ##### I disabled the _Show Icon in Menu Bar_ in the preferences, how can I get it back?
 
-Launch the application again. It will open the preference dialog.
+Launch the application again. It opens Settings.
 
 ##### I pressed a shortcut, but nothing has happened, why?
 
@@ -89,94 +76,42 @@ While most of application windows should work well with ShiftIt, there are some 
 
 ShiftIt is based on a Cocoa Accessibility API and sometimes this API can be a bit [fragile](http://lists.apple.com/archives/accessibility-dev/2011/Aug/msg00031.html) and not do exactly what it should. In order to help to improve ShiftIt, please submit an issue every time you find some weird behavior. Before you do please consult the [list of known problems](https://github.com/fikovnik/ShiftIt/wiki/Application-Compatibility-Issues). Thanks!
 
-##### ShiftIt wants accessibility access on my Mac but my system preferences don't match the instruction, why?
-
-For instructions on accessibility in Mac OS X 10.9.x, see [this comment](https://github.com/fikovnik/ShiftIt/issues/110#issuecomment-20834932).
-
 ##### How to repair Accessibility API permissions?
 
-This can be done either using  the GUI in _System Preferences_ -> _Security & Privacy_ -> _Privacy_ -> _Accessibility_ where it is necessary to check and uncheck the checkbox which is next to ShiftIt in the _Allow the apps below to control your computer_.
-If ShiftIt is not in the list, just drag and drop it there from the `Applications` folder.
-
-![ShiftIt permissions](https://raw.githubusercontent.com/fikovnik/ShiftIt/develop/ShiftIt/AccessibilitySettingsMaverick.png)
-
-Alternatively, this can be also done in a command line, however, this is rather a hack with all potential issues hacks come with.
+In _System Settings_ → _Privacy & Security_ → _Accessibility_, switch ShiftIt off and on again. If that does not help, select ShiftIt there and remove it with −, or run
 
 ```sh
-$ sudo sqlite3 '/Library/Application Support/com.apple.TCC/TCC.db' 'update access set allowed=1 where client like "%org.shiftitapp.ShiftIt%"'
+tccutil reset Accessibility org.shiftitapp.ShiftIt
 ```
 
-For instructions on accessibility in Mac OS X 10.9.x, see [this comment](https://github.com/fikovnik/ShiftIt/issues/110#issuecomment-20834932).
-If you've upgraded to 10.10, just uncheck and recheck the box to make things work again.
+then start ShiftIt and switch it on again when it asks. A build signed ad hoc needs this after every update; the releases here are all signed with one certificate, so updating keeps the permission (see [APPLE-SILICON.md](APPLE-SILICON.md)).
+
+## Alternatives
+
+A highly recommended alternative to ShiftIt that can be implemented using [Hammerspoon](http://hammerspoon.org).
+
+You can use the <img src="https://raw.githubusercontent.com/Hammerspoon/hammerspoon/master/Hammerspoon/Images.xcassets/AppIcon.appiconset/icon_16x16%402x.png" height="18" valign="middle" /> [ShiftIt Spoon](https://github.com/peterklijn/hammerspoon-shiftit) which implements the ShiftIt functionality in Hammerspoon.
+
+Additionally there is a step-by-step guide to replicating ShiftIt's features using Hammerspoon yourself: https://github.com/fikovnik/ShiftIt/wiki/The-Hammerspoon-Alternative
 
 ## Development
 
-The repository is based on the git flow model. The development therefore happens in the `develop` branch. Any contribution is welcomed!
+Development happens on `master`. Any contribution is welcomed!
 
 ### Local build
 
-To build ShiftIt locally just clone the repository or get the latest snapshot and execute following command in the `ShiftIt` directory:
-
-```sh
-$ xcodebuild -target ShiftIt -configuration Release
-```
-
-To make a build without X11 support execute following:
-
-```sh
-$ xcodebuild -target "ShiftIt NoX11" -configuration Release
-```
+`scripts/build-apple-silicon.sh` builds `._build/Release/ShiftIt.app`; [APPLE-SILICON.md](APPLE-SILICON.md) says what it needs and how it signs the app.
 
 ### Brew Cask
-To install  ShiftIt using brew you can use the cask.
 
-```
-$ brew install shiftit --cask
-```
+The Homebrew cask `shiftit` installs the original Intel build of 1.6.6, not a build from this repository.
 
 ### Making a release
 
-First, update the release version in [ShiftIt/ShiftIt-Info.plist](ShiftIt/ShiftIt-Info.plist). *NOTE* the version is in the file twice;
-once under `<key>CFBundleShortVersionString</key>` and again under `<key>CFBundleVersion</key>`.  Make sure you update both!
+1. Update the version in [ShiftIt/ShiftIt-Info.plist](ShiftIt/ShiftIt-Info.plist), under both `CFBundleShortVersionString` and `CFBundleVersion`.
+2. Build with `scripts/build-apple-silicon.sh`, then zip the app: `ditto -c -k --keepParent ._build/Release/ShiftIt.app ._build/ShiftIt-<version>-arm64.zip`.
+3. Tag the commit `v<version>`, push the tag, and create the release: `gh release create v<version> --verify-tag --latest --notes-file <notes> ._build/ShiftIt-<version>-arm64.zip`.
 
-Releases are handled using [fabric](http://docs.fabfile.org/en/1.5/). There are some dependencies that can be easily obtained using `pip`:
-
-* [fabric](http://docs.fabfile.org/en/1.5/) - the build system itself
-* [github3](https://github.com/sigmavirus24/github3.py) - library for GitHub 3 API
-* [pystache](https://github.com/defunkt/pystache) - templates
-
-NOTE: this is Python2 compatible; it will error out under Python3.
-
-Using [pipenv](https://docs.pipenv.org/), a release environment
-can be created with the following command:
-```
-$ pipenv install --two
-$ pipenv shell
-```
-
-Prior to running the commands below, ensure the following environment variables are set:
-
-```
-export SHIFTIT_PRIVATE_KEY=~/.shiftit/dsa_priv.pem.gpg  # get this from the project contributors
-export SHIFTIT_GITHUB_TOKEN=~/.shiftit/github.token.gpg  # this is your personal access token
-export SHIFTIT_GITHUB_USER=fikovnik
-export SHIFTIT_GITHUB_REPO=ShiftIt
-```
-
-Get your personal access token from [Github's developer settings page](https://github.com/settings/tokens).
-
-As you see above, the private key and github token can be gpg-encrypted at rest.  This is optional and they can simply be plain text; just don't suffix the files with `.gpg`.
-
-The releases are fully automatic which hopefully will help to release more often.
-
-**Available commands**
-
-* `archive` - Archives build
-* `build` - Makes a build by executing xcodebuild
-* `info` - Output all the build properties
-* `release` - Prepare the release: sign the build, generate appcast, generate release notes
-* `release_notes` - Generate release notes
-
-After `fab release` instructions about how to create the actual release at github are printed.
+The original project's release script, `fabfile.py` (fabric and a Sparkle appcast), is still here but no longer used: Sparkle is removed.
 
 Thanks [JetBrains](http://www.jetbrains.com/) for kindly supporting this open source project by providing [AppCode](http://www.jetbrains.com/objc/) IDE.

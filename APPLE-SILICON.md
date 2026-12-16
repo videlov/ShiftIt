@@ -1,6 +1,6 @@
 # ShiftIt 2 for Apple silicon, in Liquid Glass
 
-This branch (`liquid-glass`) is ShiftIt 2: ShiftIt 1.6.6, tag `version-1.6.6` of
+`master` is ShiftIt 2: ShiftIt 1.6.6, tag `version-1.6.6` of
 [fikovnik/ShiftIt](https://github.com/fikovnik/ShiftIt), rebuilt natively for arm64 and
 redesigned for macOS 26 and later. The original 1.6.6 build is Intel-only: it runs under
 Rosetta, and macOS 27 warns that it will not open in macOS 28. Built and tested on
@@ -29,6 +29,12 @@ without the redesign, for macOS 14 and later.
 - **Open at login** (`FMT/FMTLoginItems.m`): the switch showed off whenever another login
   item came first, even with ShiftIt in the list: the lookup stopped at the first item it
   could resolve. It now searches the whole list.
+
+## From the original project's master
+
+`master` is fikovnik/ShiftIt's `master` merged with ShiftIt 2. After the 1.6.6 release, the original's `master` gained README changes and:
+
+- **Thirds and sixths** (2020, never in a release there): nine actions for wide displays, the left, center and right third of the screen and the top and bottom half of each third. Their default shortcuts are ⌃⌥⌘ with Q W E for the thirds, U I O for the top sixths and J K L for the bottom ones. ShiftIt 2 lists them in the menu and in Settings → Shortcuts. SF Symbols has no icon for the center third or the sixths, so `SIMenuSymbols` cuts each of those from `rectangle.inset.filled` into the outline of `rectangle`, which matches the system's thirds.
 
 ## Changes from 1.6.6 on both branches
 
