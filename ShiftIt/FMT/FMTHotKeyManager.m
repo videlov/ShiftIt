@@ -20,7 +20,7 @@
  THE SOFTWARE.
  */
  
-#import <ShortcutRecorder/SRCommon.h>
+#import <Carbon/Carbon.h>
 #import <objc/message.h>
 
 #import "FMTHotKeyManager.h"
@@ -35,8 +35,20 @@
 
 @implementation FMTHotKey (Private) 
 
+// The same conversion as SRCocoaToCarbonFlags() in ShortcutRecorder 1.x, which ShiftIt used
+// before, so that saved shortcuts register as they did. It keeps the function-key flag, which
+// shortcuts recorded with an arrow key carry.
 - (NSInteger) carbonModifiers {
-	return SRCocoaToCarbonFlags([self modifiers]);
+	NSUInteger cocoaFlags = [self modifiers];
+	NSUInteger carbonFlags = 0;
+
+	if (cocoaFlags & NSEventModifierFlagCommand) carbonFlags |= cmdKey;
+	if (cocoaFlags & NSEventModifierFlagOption) carbonFlags |= optionKey;
+	if (cocoaFlags & NSEventModifierFlagControl) carbonFlags |= controlKey;
+	if (cocoaFlags & NSEventModifierFlagShift) carbonFlags |= shiftKey;
+	if (cocoaFlags & NSEventModifierFlagFunction) carbonFlags |= NSEventModifierFlagFunction;
+
+	return carbonFlags;
 }
 
 @end
@@ -111,7 +123,7 @@ static inline OSStatus hotKeyHandler(EventHandlerCallRef inHandlerCallRef,EventR
 	TWHotKeyRegistartion* hotKeyReg = [allHotKeys objectForKey:id];
 	
 	if (hotKeyReg != nil) {
-		objc_msgSend([hotKeyReg provider], [hotKeyReg handler], [hotKeyReg userData]);
+		((void (*)(NSObject *, SEL, NSObject *))objc_msgSend)([hotKeyReg provider], [hotKeyReg handler], [hotKeyReg userData]);
 		return noErr;
 	} else {
 		return eventNotHandledErr;

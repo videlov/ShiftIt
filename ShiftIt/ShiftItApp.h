@@ -62,9 +62,7 @@ extern NSString *const kHotKeyKeyCodeKey;
 extern NSString *const kHotKeyModifiersKey;
 
 extern NSInteger const kSIMenuUITagPrefix;
-extern NSInteger const kSISRUITagPrefix;
 
-extern NSString *const kSIIconName;
 extern NSString *const kSIIconType;
 extern NSString *const kSIMenuItemTitle;
 
