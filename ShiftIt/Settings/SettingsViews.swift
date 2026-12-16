@@ -154,7 +154,7 @@ private struct ShortcutsPage: View {
                             Label {
                                 Text(action.label)
                             } icon: {
-                                Image(systemName: action.symbol)
+                                ActionIcon(symbol: action.symbol)
                                     .foregroundStyle(.secondary)
                             }
                         }
@@ -504,5 +504,19 @@ private extension Text {
         font(.callout)
             .foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// An action's icon: its SF Symbol, or the one SIMenuSymbols draws where SF Symbols has none.
+struct ActionIcon: View {
+    let symbol: String
+
+    var body: some View {
+        if let image = SIMenuSymbols.drawnImage(symbol) {
+            Image(nsImage: image)
+                .renderingMode(.template)
+        } else {
+            Image(systemName: symbol)
+        }
     }
 }

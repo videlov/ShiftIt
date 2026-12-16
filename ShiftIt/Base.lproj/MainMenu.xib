@@ -45,6 +45,16 @@
                     <modifierMask key="keyEquivalentModifierMask" control="YES" option="YES" command="YES"/>
                 </menuItem>
                 <menuItem isSeparatorItem="YES" id="780"/>
+                <menuItem title="Left Third" tag="2015" keyEquivalent="q" id="WF1-Yp-cEQ" userLabel="Left Third">
+                    <modifierMask key="keyEquivalentModifierMask" control="YES" option="YES" command="YES"/>
+                </menuItem>
+                <menuItem title="Center Third" tag="2016" keyEquivalent="w" id="5Af-dm-SQu" userLabel="Center Third">
+                    <modifierMask key="keyEquivalentModifierMask" control="YES" option="YES" command="YES"/>
+                </menuItem>
+                <menuItem title="Right Third" tag="2017" keyEquivalent="e" id="1Dg-Ca-mPq" userLabel="Right Third">
+                    <modifierMask key="keyEquivalentModifierMask" control="YES" option="YES" command="YES"/>
+                </menuItem>
+                <menuItem isSeparatorItem="YES" id="qWg-NF-P0c"/>
                 <menuItem title="Left Third Top" tag="2009" keyEquivalent="u" id="bYc-Bv-i87" userLabel="Left Third Top">
                     <modifierMask key="keyEquivalentModifierMask" control="YES" option="YES" command="YES"/>
                 </menuItem>
@@ -61,16 +71,6 @@
                     <modifierMask key="keyEquivalentModifierMask" control="YES" option="YES" command="YES"/>
                 </menuItem>
                 <menuItem title="Right Third Bottom" tag="2014" keyEquivalent="l" id="GEI-WN-flk" userLabel="Right Third Bottom">
-                    <modifierMask key="keyEquivalentModifierMask" control="YES" option="YES" command="YES"/>
-                </menuItem>
-                <menuItem isSeparatorItem="YES" id="qWg-NF-P0c"/>
-                <menuItem title="Left Third" tag="2015" keyEquivalent="q" id="WF1-Yp-cEQ" userLabel="Left Third">
-                    <modifierMask key="keyEquivalentModifierMask" control="YES" option="YES" command="YES"/>
-                </menuItem>
-                <menuItem title="Center Third" tag="2016" keyEquivalent="w" id="5Af-dm-SQu" userLabel="Center Third">
-                    <modifierMask key="keyEquivalentModifierMask" control="YES" option="YES" command="YES"/>
-                </menuItem>
-                <menuItem title="Right Third" tag="2017" keyEquivalent="e" id="1Dg-Ca-mPq" userLabel="Right Third">
                     <modifierMask key="keyEquivalentModifierMask" control="YES" option="YES" command="YES"/>
                 </menuItem>
                 <menuItem isSeparatorItem="YES" id="lzs-6S-vAY"/>

@@ -53,6 +53,19 @@ enum ShiftItActions {
             ShiftItActionInfo(id: "bl", labelKey: "Bottom Left", symbol: "rectangle.inset.bottomleft.filled"),
             ShiftItActionInfo(id: "br", labelKey: "Bottom Right", symbol: "rectangle.inset.bottomright.filled"),
         ]),
+        ShiftItActionGroup(title: NSLocalizedString("Thirds", comment: "Shortcuts section"), actions: [
+            ShiftItActionInfo(id: "lt", labelKey: "Left Third", symbol: "rectangle.leftthird.inset.filled"),
+            ShiftItActionInfo(id: "ct", labelKey: "Center Third", symbol: "shiftit.third.center"),
+            ShiftItActionInfo(id: "rt", labelKey: "Right Third", symbol: "rectangle.rightthird.inset.filled"),
+        ]),
+        ShiftItActionGroup(title: NSLocalizedString("Sixths", comment: "Shortcuts section"), actions: [
+            ShiftItActionInfo(id: "ltt", labelKey: "Left Third Top", symbol: "shiftit.sixth.left.top"),
+            ShiftItActionInfo(id: "ltb", labelKey: "Left Third Bottom", symbol: "shiftit.sixth.left.bottom"),
+            ShiftItActionInfo(id: "ctt", labelKey: "Center Third Top", symbol: "shiftit.sixth.center.top"),
+            ShiftItActionInfo(id: "ctb", labelKey: "Center Third Bottom", symbol: "shiftit.sixth.center.bottom"),
+            ShiftItActionInfo(id: "rtt", labelKey: "Right Third Top", symbol: "shiftit.sixth.right.top"),
+            ShiftItActionInfo(id: "rtb", labelKey: "Right Third Bottom", symbol: "shiftit.sixth.right.bottom"),
+        ]),
         ShiftItActionGroup(title: NSLocalizedString("Window", comment: "Shortcuts section"), actions: [
             ShiftItActionInfo(id: "center", labelKey: "Center", symbol: "rectangle.center.inset.filled"),
             ShiftItActionInfo(id: "zoom", labelKey: "Toggle Zoom",
@@ -115,6 +128,53 @@ final class SIMenuSymbols: NSObject {
 
     @objc static func symbol(forAction identifier: String) -> String? {
         ShiftItActions.all.first { $0.id == identifier }?.symbol
+    }
+
+    /// The icons SF Symbols lacks, under the names the action list gives them: the middle third and
+    /// the sixths, as one of three columns and one of two rows (0 is the top; nil, the whole column).
+    private static let drawnCells: [String: (column: Int, row: Int?)] = [
+        "shiftit.third.center": (1, nil),
+        "shiftit.sixth.left.top": (0, 0), "shiftit.sixth.left.bottom": (0, 1),
+        "shiftit.sixth.center.top": (1, 0), "shiftit.sixth.center.bottom": (1, 1),
+        "shiftit.sixth.right.top": (2, 0), "shiftit.sixth.right.bottom": (2, 1),
+    ]
+
+    /// Where each column starts and ends, in fractions of the symbol's width: the outer ones where
+    /// `rectangle.leftthird.inset.filled` and `rectangle.rightthird.inset.filled` end, the middle one
+    /// where Apple's `inset.filled.leftthird.middlethird.rightthird.rectangle` has it (macOS 27).
+    private static let columns: [(start: CGFloat, end: CGFloat)] = [(0, 0.352), (0.413, 0.584), (0.648, 1)]
+
+    /// The icon of an action in the status menu: its SF Symbol, or the one drawn for it.
+    @objc static func image(forAction identifier: String) -> NSImage? {
+        symbol(forAction: identifier).flatMap {
+            drawnImage($0) ?? NSImage(systemSymbolName: $0, accessibilityDescription: nil)
+        }
+    }
+
+    /// The icon for a name in `drawnCells`: the system's `rectangle` with one cell of
+    /// `rectangle.inset.filled` in it, so that it matches the SF Symbols next to it. On the outer
+    /// sides the cell reaches the edge of the image, so it keeps the symbol's rounded corners there.
+    static func drawnImage(_ symbol: String) -> NSImage? {
+        guard let cell = drawnCells[symbol],
+              let outline = NSImage(systemSymbolName: "rectangle", accessibilityDescription: nil),
+              let filled = NSImage(systemSymbolName: "rectangle.inset.filled", accessibilityDescription: nil)
+        else { return nil }
+
+        let x = columns[cell.column]
+        // the image is not flipped, so the top row is the upper half
+        let y: (start: CGFloat, end: CGFloat) = cell.row == 0 ? (0.5, 1) : cell.row == 1 ? (0, 0.5) : (0, 1)
+        let image = NSImage(size: filled.size, flipped: false) { rect in
+            outline.draw(in: rect)
+            NSGraphicsContext.saveGraphicsState()
+            NSBezierPath.clip(NSRect(x: rect.minX + x.start * rect.width, y: rect.minY + y.start * rect.height,
+                                     width: (x.end - x.start) * rect.width, height: (y.end - y.start) * rect.height))
+            // copied, not drawn over: the outline inside the cell is the same and stays as thin
+            filled.draw(in: rect, from: .zero, operation: .copy, fraction: 1)
+            NSGraphicsContext.restoreGraphicsState()
+            return true
+        }
+        image.isTemplate = true
+        return image
     }
 }
 

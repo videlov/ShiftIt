@@ -515,12 +515,16 @@ NSDictionary *allShiftActions = nil;
     return NO;
 }
 
-static void SISetMenuItemSymbol(NSMenuItem *item, NSString *symbol) {
-    [item setImage:symbol ? [NSImage imageWithSystemSymbolName:symbol accessibilityDescription:nil] : nil];
+static void SISetMenuItemImage(NSMenuItem *item, NSImage *image) {
+    [item setImage:image];
     // from macOS 27, AppKit decides whether menu item images show, and in this menu it hides them
     if (@available(macOS 27.0, *)) {
         [item setPreferredImageVisibility:NSMenuItemImageVisibilityVisible];
     }
+}
+
+static void SISetMenuItemSymbol(NSMenuItem *item, NSString *symbol) {
+    SISetMenuItemImage(item, symbol ? [NSImage imageWithSystemSymbolName:symbol accessibilityDescription:nil] : nil);
 }
 
 - (void)userDefaultsDidChange_:(NSNotification *)notification {
@@ -577,7 +581,7 @@ static void SISetMenuItemSymbol(NSMenuItem *item, NSString *symbol) {
     [menuItem setRepresentedObject:[action identifier]];
     [menuItem setAction:@selector(shiftItMenuAction_:)];
 
-    SISetMenuItemSymbol(menuItem, [SIMenuSymbols symbolForAction:[action identifier]]);
+    SISetMenuItemImage(menuItem, [SIMenuSymbols imageForAction:[action identifier]]);
 
     if (keyCode != -1) {
         NSString *keyEquivalent = [SIKeyboard keyEquivalentForKeyCode:keyCode];
