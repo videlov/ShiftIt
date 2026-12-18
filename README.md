@@ -112,6 +112,4 @@ The Homebrew cask `shiftit` installs the original Intel build of 1.6.6, not a bu
 2. Build with `scripts/build-apple-silicon.sh`, then zip the app: `ditto -c -k --keepParent ._build/Release/ShiftIt.app ._build/ShiftIt-<version>-arm64.zip`.
 3. Tag the commit `v<version>`, push the tag, and create the release: `gh release create v<version> --verify-tag --latest --notes-file <notes> ._build/ShiftIt-<version>-arm64.zip`.
 
-The original project's release script, `fabfile.py` (fabric and a Sparkle appcast), is still here but no longer used: Sparkle is removed.
-
 Thanks [JetBrains](http://www.jetbrains.com/) for kindly supporting this open source project by providing [AppCode](http://www.jetbrains.com/objc/) IDE.
