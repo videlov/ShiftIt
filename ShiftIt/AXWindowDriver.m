@@ -21,6 +21,8 @@
 
 // from whatever reason this attribute is missing in the AXAttributeConstants.h
 #define kAXFullScreenAttribute  CFSTR("AXFullScreen")
+// the green button's own zoom, as Window → Zoom does; its AXPress takes a window full screen if it can
+#define kAXZoomWindowAction  CFSTR("AXZoomWindow")
 
 #pragma mark Logging Utils
 
@@ -44,7 +46,7 @@ NSInteger const kAXWindowDriverErrorCode = 20104;
 
 + (BOOL)isAttribute_:(CFStringRef)attributeName ofElement:(AXUIElementRef)element present:(BOOL *)flag error:(NSError **)error;
 
-+ (BOOL)pressButton_:(CFStringRef)buttonName ofElement:(AXUIElementRef)element error:(NSError **)error;
++ (BOOL)pressButton_:(CFStringRef)buttonName ofElement:(AXUIElementRef)element preferringAction:(CFStringRef)preferredAction error:(NSError **)error;
 
 + (BOOL)getOrigin_:(NSPoint *)origin ofElement:(AXUIElementRef)element error:(NSError **)error;
 
@@ -298,9 +300,11 @@ NSInteger const kAXWindowDriverErrorCode = 20104;
     return YES;
 }
 
-+ (BOOL)pressButton_:(CFStringRef)buttonName ofElement:(AXUIElementRef)element error:(NSError **)error {
+// Performs preferredAction on the button if it lists that action, else AXPress.
++ (BOOL)pressButton_:(CFStringRef)buttonName ofElement:(AXUIElementRef)element preferringAction:(CFStringRef)preferredAction error:(NSError **)error {
     FMTAssertNotNil(buttonName);
     FMTAssertNotNil(element);
+    FMTAssertNotNil(preferredAction);
     FMTAssertNotNil(error);
 
     //get the focused application
@@ -317,9 +321,18 @@ NSInteger const kAXWindowDriverErrorCode = 20104;
 
     FMTAssertNotNil(button);
 
-    if ((ret = AXUIElementPerformAction(button, kAXPressAction)) != kAXErrorSuccess) {
+    CFStringRef action = kAXPressAction;
+    CFArrayRef actionNames = NULL;
+    if (AXUIElementCopyActionNames(button, &actionNames) == kAXErrorSuccess && actionNames) {
+        if (CFArrayContainsValue(actionNames, CFRangeMake(0, CFArrayGetCount(actionNames)), preferredAction)) {
+            action = preferredAction;
+        }
+        CFRelease(actionNames);
+    }
+
+    if ((ret = AXUIElementPerformAction(button, action)) != kAXErrorSuccess) {
         CFRelease(button);
-        *error = AX_PERF_ACTION_ERROR(kAXPressAction, ret);
+        *error = SICreateError(kAXFailureErrorCode, @"AXUIElementPerformAction failure: action: %@ error: %d", (NSString *) action, ret);
         return NO;
     }
 
@@ -866,7 +879,9 @@ NSInteger const kAXWindowDriverErrorCode = 20104;
 
 - (BOOL)toggleZoomOfWindow_:(AXUIElementRef)windowRef error:(NSError **)error {
     // args asserted in the nested call
-    return [AXWindowDriver pressButton_:kAXZoomButtonAttribute ofElement:windowRef error:error];
+    // Since OS X 10.10 the green button takes most windows full screen, and pressing it did so too:
+    // its AXZoomWindow action zooms. A window that can't go full screen zooms on AXPress.
+    return [AXWindowDriver pressButton_:kAXZoomButtonAttribute ofElement:windowRef preferringAction:kAXZoomWindowAction error:error];
 }
 
 - (BOOL)toggleFullScreenOfWindow_:(AXUIElementRef)windowRef error:(NSError **)error {
