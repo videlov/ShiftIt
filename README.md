@@ -1,115 +1,99 @@
 <h1><img src="docs/icon.png" width="72" height="72" valign="middle"/> ShiftIt</h1>
 
-*Managing window size and position in macOS*
+ShiftIt moves and resizes windows with keyboard shortcuts: to a half, a quarter, a third or a sixth of the screen, to the middle, to the whole screen or to another display.
 
-> **This repository** continues [fikovnik/ShiftIt](https://github.com/fikovnik/ShiftIt), which is looking for a new maintainer ([#296](https://github.com/fikovnik/ShiftIt/issues/296)) and has had no release since 1.6.6 in 2018. `master` is **ShiftIt 2**: rebuilt natively for Apple silicon and redesigned in Liquid Glass for macOS 26 and later, with a new menu bar icon, a SwiftUI Settings window, a new app icon, and the actions for thirds and sixths of the screen from the original's `master`. [APPLE-SILICON.md](APPLE-SILICON.md) has the details.
->
-> **ShiftIt 1.6.6** as it was, rebuilt for Apple silicon for macOS 14 and later, is the release [v1.6.6-arm64](https://github.com/videlov/ShiftIt/releases/tag/v1.6.6-arm64), from the branch [`apple-silicon`](https://github.com/videlov/ShiftIt/tree/apple-silicon).
+This repository continues [fikovnik/ShiftIt](https://github.com/fikovnik/ShiftIt), which is looking for a new maintainer ([#296](https://github.com/fikovnik/ShiftIt/issues/296)) and has had no release since 1.6.6 in 2018. Its `master` is **ShiftIt 2**, for macOS 26 and later on Apple silicon:
 
-# About
+- built natively for Apple silicon, and redesigned in Liquid Glass
+- a new menu bar icon and app icon, and SF Symbols in the menu
+- a SwiftUI Settings window, and clearer names for the actions
+- the thirds and sixths of the screen from the original's `master`, which it never released
 
-ShiftIt is an application for macOS that allows you to quickly manipulate window position and size using keyboard shortcuts.
-It intends to become a full featured window organizer for macOS.
-It is a complete rewrite of the original [ShiftIt](http://code.google.com/p/shiftit/) by Aravindkumar Rajendiran which is not longer under development.
-For discussing any sort of stuff about this app, please create a [new issue](https://github.com/videlov/ShiftIt/issues).
+[CHANGELOG.md](CHANGELOG.md) lists the changes, and [help.md](help.md) explains every action and setting. ShiftIt 1.6.6 as it was, rebuilt for Apple silicon for macOS 14 and later, is the release [v1.6.6-arm64](https://github.com/videlov/ShiftIt/releases/tag/v1.6.6-arm64), from the branch [`apple-silicon`](https://github.com/videlov/ShiftIt/tree/apple-silicon).
 
-License: [GNU General Public License v3](http://www.gnu.org/licenses/gpl.html)
+## Use
 
-Change logs: the [releases](https://github.com/videlov/ShiftIt/releases) have the notes of ShiftIt 2, and the [release](release) folder those of the original project up to 1.6.6.
+Press a shortcut, and ShiftIt moves the front window. The default shortcuts all start with ⌃⌥⌘:
 
+| Keys | Actions |
+| --- | --- |
+| ← → ↑ ↓ | Left, Right, Top and Bottom half |
+| 1 2 3 4 | Top Left, Top Right, Bottom Left and Bottom Right quarter |
+| Q W E | Left, Center and Right Third |
+| U I O, J K L | the sixths: the top and the bottom half of each third |
+| C, Z, M, F | Center, Zoom, Maximize, Toggle Full Screen |
+| = − | Make Larger, Make Smaller |
+| N P | Next Display, Previous Display |
 
-## Download
+The menu bar menu lists the actions with their shortcuts, and choosing one moves the front window too:
 
-Builds for Apple silicon are in the [releases](https://github.com/videlov/ShiftIt/releases) of this repository: ShiftIt 2 for macOS 26 and later, and ShiftIt 1.6.6 for macOS 14 and later. The original builds for OSX 10.7 and later, Intel only, are in the [releases of fikovnik/ShiftIt](https://github.com/fikovnik/ShiftIt/releases). ShiftIt 2.0.1 does not have the thirds and sixths yet.
+<img src="docs/menu.png" width="309" alt="The ShiftIt menu: the halves, the corners, the thirds, the sixths, Center, Zoom, Maximize, Toggle Full Screen, Make Larger, Make Smaller, Next Display and Previous Display with their shortcuts, then Settings… and Quit ShiftIt"/>
 
-## Installation
+To change a shortcut, choose Settings… in the menu, then Shortcuts. Click a shortcut and type the new one: Delete removes it, Esc keeps the old one, and a shortcut that two actions share is marked.
 
-The builds here are not notarized, so Gatekeeper blocks a copy downloaded in a browser. Download with `gh release download -R videlov/ShiftIt` instead (add `v1.6.6-arm64` for 1.6.6), or run `xattr -dr com.apple.quarantine ShiftIt.app` after unzipping. Then move ShiftIt to /Applications, start it and switch it on in System Settings → Privacy & Security → Accessibility. APPLE-SILICON.md has the details.
+<img src="docs/settings-shortcuts.png" width="652" alt="Settings, Shortcuts: the actions in groups, each with its shortcut"/>
 
-## User guide
+ShiftIt moves the windows of most apps. It also has a driver for X11 apps in XQuartz, which hasn't been tested with ShiftIt 2.
 
-ShiftIt installs itself in the menu bar (optionally it can be completely hidden).
-It provides a set of actions that manipulates windows positions and sizes.
-Its menu lists the actions with their shortcuts:
+## Install
 
-<img src="docs/menu.png" width="254" alt="The ShiftIt menu"/>
+1. Download the zip of the latest release from [Releases](https://github.com/videlov/ShiftIt/releases) and unzip it. With the GitHub CLI: `gh release download -R videlov/ShiftIt`.
+2. Apple hasn't notarized this build, so macOS refuses to open it after a download in a browser. Run `xattr -dr com.apple.quarantine ShiftIt.app` first.
+3. Quit ShiftIt if it runs, and move ShiftIt.app to /Applications, replacing the old one.
+4. Open ShiftIt and switch it on in System Settings → Privacy & Security → Accessibility. ShiftIt needs this to move windows.
 
-Settings → Shortcuts lists them too. Click a shortcut to record a new one: Delete clears it, Esc keeps the old one, and a shortcut that two actions share is marked. The other tabs hold the remaining options.
-
-<img src="docs/settings.png" width="420" alt="Settings, Shortcuts"/>
-
-Normally, all Cocoa windows and X11 windows are supported.
-Some applications might not work correctly or not at all.
-There is a [list of known problems](https://github.com/fikovnik/ShiftIt/wiki/Application-Compatibility-Issues).
-If you find any problem not mentioned there, please submit an issue.
-
-## Requirements
-
-* ShiftIt 2: macOS 26 or later on Apple silicon
-* ShiftIt 1.6.6 ([v1.6.6-arm64](https://github.com/videlov/ShiftIt/releases/tag/v1.6.6-arm64)): macOS 14 or later on Apple silicon
+ShiftIt has no updater: install a newer release the same way. The releases from 2.0.0 on are signed with the same certificate, so an update keeps the Accessibility permission. Coming from ShiftIt 1, or from a build signed ad hoc, run `tccutil reset Accessibility org.shiftitapp.ShiftIt` before you open the new version, and switch it on again. Settings and shortcuts carry over from ShiftIt 1.
 
 ## FAQ
-##### How do I turn on/off windows cycling sizes with multiple hotkey presses?
 
-If this feature is on, snapping to the left side of the screen (and top, bottom, and right sides) will resize the window to half of the screen.  If window is then snapped to the same side of the screen, it will resize to one third of the screen, and then two thirds of the screen.
+##### The menu bar icon is gone. How do I get it back?
 
-If the feature is off, additional snappings will have no effect and the window will remain at half of the screen.
+Show in menu bar is off. Open ShiftIt again, for example in the Finder: it shows Settings. Turn on Show in menu bar in General.
 
-Settings → General has a switch for it. On the command line, to turn the feature on, run:
-```
-defaults write org.shiftitapp.ShiftIt multipleActionsCycleWindowSizes YES
-```
-To turn it off, run:
-```
-defaults write org.shiftitapp.ShiftIt multipleActionsCycleWindowSizes NO
-```
+##### How do I make Left, Right, Top and Bottom go through other sizes?
 
-##### I disabled the _Show Icon in Menu Bar_ in the preferences, how can I get it back?
+Turn on Cycle sizes when repeating an action in Settings → General. Pressing Left again then makes the window a third of the screen wide, pressing it once more two thirds, then half again, and so on. Right, Top and Bottom work the same way. Without it, pressing the shortcut again changes nothing.
 
-Launch the application again. It opens Settings.
+In Terminal, `defaults write org.shiftitapp.ShiftIt multipleActionsCycleWindowSizes -bool YES` turns it on, and `-bool NO` off.
 
-##### I pressed a shortcut, but nothing has happened, why?
+##### I pressed a shortcut, but nothing happened. Why?
 
-While most of application windows should work well with ShiftIt, there are some exceptions (like the GTK+ OSX applications). There is a [list of known problems](https://github.com/fikovnik/ShiftIt/wiki/Application-Compatibility-Issues). If you find any problem not mentioned in the list, please raise an issue.
+- ShiftIt needs the Accessibility permission: see the next question.
+- Another app may use the same keys: choose another shortcut in Settings → Shortcuts.
+- Some apps don't let other apps move their windows, or only within limits. The original project's wiki has a [list of known problems](https://github.com/fikovnik/ShiftIt/wiki/Application-Compatibility-Issues), from ShiftIt 1. If your app isn't on it, please [open an issue](https://github.com/videlov/ShiftIt/issues).
 
-##### I pressed a shortcut, something happened, but not what I expected, why?
+##### How do I repair the Accessibility permission?
 
-ShiftIt is based on a Cocoa Accessibility API and sometimes this API can be a bit [fragile](http://lists.apple.com/archives/accessibility-dev/2011/Aug/msg00031.html) and not do exactly what it should. In order to help to improve ShiftIt, please submit an issue every time you find some weird behavior. Before you do please consult the [list of known problems](https://github.com/fikovnik/ShiftIt/wiki/Application-Compatibility-Issues). Thanks!
-
-##### How to repair Accessibility API permissions?
-
-In _System Settings_ → _Privacy & Security_ → _Accessibility_, switch ShiftIt off and on again. If that does not help, select ShiftIt there and remove it with −, or run
+In System Settings → Privacy & Security → Accessibility, switch ShiftIt off and on again. If that doesn't help, select ShiftIt there and remove it with −, or run
 
 ```sh
 tccutil reset Accessibility org.shiftitapp.ShiftIt
 ```
 
-then start ShiftIt and switch it on again when it asks. A build signed ad hoc needs this after every update; the releases here are all signed with one certificate, so updating keeps the permission (see [APPLE-SILICON.md](APPLE-SILICON.md)).
+then open ShiftIt and switch it on again when it asks. macOS ties the permission to the app's signature: a build signed ad hoc needs this after every update, while the releases here are all signed with one certificate and keep it.
+
+##### The window didn't end up where I expected. Why?
+
+ShiftIt moves windows through the Accessibility features of macOS, and apps react to it differently. Some, such as Terminal, change their size only in steps, so the window stops short of the screen's edge: Settings → Anchors moves such windows onto the edge. If that isn't it, please [open an issue](https://github.com/videlov/ShiftIt/issues) and attach a debug log, which Settings → Advanced writes.
+
+## Build
+
+You need Xcode 27 or later and the X11 headers from Homebrew (`brew install libx11`). Then run:
+
+```
+scripts/build-apple-silicon.sh
+```
+
+The app is then in `._build/Release/ShiftIt.app`. The script signs it with a certificate named "Local Code Signing" if your keychain has one, and ad hoc otherwise. macOS forgets the Accessibility permission of an app signed ad hoc at every build. [APPLE-SILICON.md](APPLE-SILICON.md) says what changed for Apple silicon and how to make such a certificate, and [RELEASE_SETUP.md](RELEASE_SETUP.md) how a release is made.
+
+Development happens on `master`, and contributions are welcome.
 
 ## Alternatives
 
-A highly recommended alternative to ShiftIt that can be implemented using [Hammerspoon](http://hammerspoon.org).
+[Hammerspoon](https://www.hammerspoon.org) can do what ShiftIt does, from a Lua script: the [ShiftIt Spoon](https://github.com/peterklijn/hammerspoon-shiftit) brings ShiftIt's actions and shortcuts, and the original project's wiki has a [step-by-step guide](https://github.com/fikovnik/ShiftIt/wiki/The-Hammerspoon-Alternative).
 
-You can use the <img src="https://raw.githubusercontent.com/Hammerspoon/hammerspoon/master/Hammerspoon/Images.xcassets/AppIcon.appiconset/icon_16x16%402x.png" height="18" valign="middle" /> [ShiftIt Spoon](https://github.com/peterklijn/hammerspoon-shiftit) which implements the ShiftIt functionality in Hammerspoon.
+## Credits and license
 
-Additionally there is a step-by-step guide to replicating ShiftIt's features using Hammerspoon yourself: https://github.com/fikovnik/ShiftIt/wiki/The-Hammerspoon-Alternative
+ShiftIt is by Filip Krikava and contributors ([fikovnik/ShiftIt](https://github.com/fikovnik/ShiftIt)), a rewrite of the original [ShiftIt](https://code.google.com/archive/p/shiftit) by Aravindkumar Rajendiran. JetBrains supported the original project with licenses for its AppCode IDE.
 
-## Development
-
-Development happens on `master`. Any contribution is welcomed!
-
-### Local build
-
-`scripts/build-apple-silicon.sh` builds `._build/Release/ShiftIt.app`; [APPLE-SILICON.md](APPLE-SILICON.md) says what it needs and how it signs the app.
-
-### Brew Cask
-
-The Homebrew cask `shiftit` installs the original Intel build of 1.6.6, not a build from this repository.
-
-### Making a release
-
-1. Update the version in [ShiftIt/ShiftIt-Info.plist](ShiftIt/ShiftIt-Info.plist), under both `CFBundleShortVersionString` and `CFBundleVersion`.
-2. Build with `scripts/build-apple-silicon.sh`, then zip the app: `ditto -c -k --keepParent ._build/Release/ShiftIt.app ._build/ShiftIt-<version>-arm64.zip`.
-3. Tag the commit `v<version>`, push the tag, and create the release: `gh release create v<version> --verify-tag --latest --notes-file <notes> ._build/ShiftIt-<version>-arm64.zip`.
-
-Thanks [JetBrains](http://www.jetbrains.com/) for kindly supporting this open source project by providing [AppCode](http://www.jetbrains.com/objc/) IDE.
+ShiftIt is free software under the [GNU General Public License v3](https://www.gnu.org/licenses/gpl-3.0.html).
