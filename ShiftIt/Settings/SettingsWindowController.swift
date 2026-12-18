@@ -33,6 +33,11 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
         window.isReleasedWhenClosed = false
         super.init(window: window)
         window.delegate = self
+        // ShiftIt has no Dock icon, so a Settings window behind other apps' windows is hard to find:
+        // it closes when another app becomes active, as Flycut's does.
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(applicationDidResignActive(_:)),
+            name: NSApplication.didResignActiveNotification, object: nil)
     }
 
     @available(*, unavailable)
@@ -48,6 +53,10 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
         }
         NSApp.activate()
         window.makeKeyAndOrderFront(nil)
+    }
+
+    @objc private func applicationDidResignActive(_ notification: Notification) {
+        window?.close()
     }
 
     func windowDidResignKey(_ notification: Notification) {
