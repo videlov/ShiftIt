@@ -49,10 +49,10 @@ enum SettingsPage: String, CaseIterable {
 
     var height: CGFloat {
         switch self {
-        case .general: 380
+        case .general: 427
         case .shortcuts: 600
         case .resize: 215
-        case .anchors: 520
+        case .anchors: 536
         case .advanced: 160
         }
     }
@@ -106,10 +106,9 @@ private struct GeneralPage: View {
                     set: { model.setOpensAtLogin($0) }))
                 Toggle("Show in menu bar", isOn: $showsMenuBarIcon)
             } footer: {
-                if !showsMenuBarIcon {
-                    Text("While the icon is hidden, open ShiftIt again in the Finder to show this window.")
-                        .formFooter()
-                }
+                // always shown: the page keeps its height, and it says how to get back before the icon goes
+                Text("While the icon is hidden, open ShiftIt again in the Finder to show this window.")
+                    .formFooter()
             }
 
             Section {
