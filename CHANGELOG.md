@@ -15,6 +15,11 @@
 - The dialog that asks for the Accessibility permission names the place for it on current macOS, System Settings → Privacy & Security → Accessibility, and its Open System Settings button opens that list. It no longer uses Apple Events for this, which macOS would ask another permission for, and it no longer shows a screenshot of OS X 10.9.
 - Japanese names for the thirds, the sixths and the renamed actions, and the new texts in Japanese.
 
+### Fixed
+
+- **Zoom** zooms the window, as Window → Zoom does in its app: usually to the size that fits the content, and back. Since OS X 10.10 it took most windows full screen instead, like Toggle Full Screen, because it pressed the window's green button.
+- Settings → General and Anchors fit their window again. General scrolled while the menu bar icon was hidden, which pushed ShiftIt on GitHub and Quit ShiftIt out of view; its note on how to show Settings without the icon is now always there. Anchors scrolled by a few points.
+
 ### Removed
 
 - The usage statistics. ShiftIt counted how often each action ran, for the update checks of Sparkle, which ShiftIt 2 doesn't have. The file that an earlier version wrote, `~/Library/Application Support/ShiftIt/usage-statistics.plist`, stays; you can delete it.
