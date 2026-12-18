@@ -28,7 +28,10 @@ without the redesign, for macOS 14 and later.
   `FMTHotKeyManager` converts modifiers to Carbon flags as ShortcutRecorder did.
 - **Open at login** (`FMT/FMTLoginItems.m`): the switch showed off whenever another login
   item came first, even with ShiftIt in the list: the lookup stopped at the first item it
-  could resolve. It now searches the whole list.
+  could resolve. It now searches the whole list. Since 2.1.0, Open at login makes ShiftIt
+  its own login item (`SMAppService`, `SILoginItem` in `Settings/SettingsModel.swift`), and
+  the first start of 2.1.0 moves an entry in the list over: it removes the entry, then
+  registers ShiftIt. Nothing else uses the list.
 
 ## From the original project's master
 
@@ -95,8 +98,9 @@ signature then names the certificate: `codesign -d -r- ShiftIt.app` shows
 3. Start ShiftIt. After a reset, switch it on in System Settings → Privacy & Security →
    Accessibility
    (`open "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"`),
-   then click **Recheck** in ShiftIt's dialog. The dialog's "Open System Preferences"
-   button does not reach that page on current macOS.
+   then click **Check Again** in ShiftIt's dialog. Its **Open System Settings** button
+   opens that page too (since 2.1.0; before, it was "Open System Preferences", which did not
+   reach it on current macOS).
 
 ShiftIt has no updater (see Sparkle above): to update, install a newer release or build as
 above. When both are signed with the same certificate, ShiftIt keeps its Accessibility
