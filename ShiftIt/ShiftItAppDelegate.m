@@ -200,24 +200,37 @@ NSDictionary *allShiftActions = nil;
 
 - (void)firstLaunch_ {
     FMTLogInfo(@"First run");
-    // ask to start it automatically - make sure it is not there
+    if ([SILoginItem isEnabled]) {
+        return;
+    }
 
-    // TODO: refactor this so it shares the code from the pref controller
+    NSAlert *alert = [[[NSAlert alloc] init] autorelease];
+    [alert setMessageText:NSLocalizedString(@"Open ShiftIt at login?", nil)];
+    [alert setInformativeText:NSLocalizedString(@"FIRST_LAUNCH_INFORMATIVE_TEXT", nil)];
+    [alert addButtonWithTitle:NSLocalizedString(@"Open at Login", nil)];
+    [alert addButtonWithTitle:NSLocalizedString(@"Not Now", nil)];
+    if ([alert runModal] == NSAlertFirstButtonReturn) {
+        [SILoginItem setEnabled:YES];
+    }
+}
+
+// ShiftIt 1 and 2.0 kept Open at login in the login items list. Move it once to the app's own login item
+// (SMAppService). The list entry goes first: while it is there, macOS counts it as the app's own login item.
+- (void)migrateLoginItem_ {
+    NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
+    NSString *const migratedKey = @"loginItemMigrated";
+    if ([defaults boolForKey:migratedKey]) {
+        return;
+    }
+    [defaults setBool:YES forKey:migratedKey];
+
     FMTLoginItems *loginItems = [FMTLoginItems sharedSessionLoginItems];
     NSString *appPath = [[NSBundle mainBundle] bundlePath];
-
-    if (![loginItems isInLoginItemsApplicationWithPath:appPath]) {
-        NSInteger ret = NSRunAlertPanel(NSLocalizedString(@"Start ShiftIt automatically?", nil),
-                                        NSLocalizedString(@"Would you like to have ShiftIt automatically started at a login time?", nil),
-                                        NSLocalizedString(@"Yes", nil), NSLocalizedString(@"No", nil), NULL);
-        switch (ret) {
-            case NSAlertDefaultReturn:
-                // do it!
-                [loginItems toggleApplicationInLoginItemsWithPath:appPath enabled:YES];
-                break;
-            default:
-                break;
-        }
+    if ([loginItems isInLoginItemsApplicationWithPath:appPath]) {
+        FMTLogInfo(@"Moving Open at login from the login items list to the app's own login item");
+        [loginItems toggleApplicationInLoginItemsWithPath:appPath enabled:NO];
+        // no status check first: right after the removal, the status may still count the entry
+        [SILoginItem setEnabled:YES];
     }
 }
 
@@ -252,6 +265,7 @@ NSDictionary *allShiftActions = nil;
     FMTLogDebug(@"Starting up ShiftIt...");
 
     [self checkAuthorization];
+    [self migrateLoginItem_];
 
     NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
 

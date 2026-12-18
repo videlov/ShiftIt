@@ -40,9 +40,6 @@ extern NSString *const kDidFinishEditingHotKeysPrefNotification;
 
 @interface SISettingsSupport : NSObject
 
-// Open at Login: the login item ShiftIt has always used (a session login item for the app's path)
-@property (class, nonatomic) BOOL opensAtLogin;
-
 // Debug logging into a file in the temporary directory; NO logs to stdout
 @property (class, nonatomic) BOOL debugLogging;
 // the current debug log file, nil when debug logging is off

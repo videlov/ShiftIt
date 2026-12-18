@@ -24,20 +24,6 @@ static NSString *debugLogFile_ = nil;
 
 @implementation SISettingsSupport
 
-#pragma mark Open at Login
-
-+ (BOOL)opensAtLogin {
-    NSString *path = [[NSBundle mainBundle] bundlePath];
-    return [[FMTLoginItems sharedSessionLoginItems] isInLoginItemsApplicationWithPath:path];
-}
-
-+ (void)setOpensAtLogin:(BOOL)flag {
-    FMTLogDebug(@"ShiftIt should start at login: %d", flag);
-
-    NSString *path = [[NSBundle mainBundle] bundlePath];
-    [[FMTLoginItems sharedSessionLoginItems] toggleApplicationInLoginItemsWithPath:path enabled:flag];
-}
-
 #pragma mark Debug logging
 
 + (BOOL)debugLogging {

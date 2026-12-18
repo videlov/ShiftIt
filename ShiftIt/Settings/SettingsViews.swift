@@ -74,7 +74,7 @@ enum SettingsPage: String, CaseIterable {
 private struct GeneralPage: View {
     @AppStorage("shiftItshowMenu") private var showsMenuBarIcon = true
     @AppStorage("multipleActionsCycleWindowSizes") private var cyclesSizes = false
-    @State private var opensAtLogin = SISettingsSupport.opensAtLogin
+    @EnvironmentObject private var model: SettingsModel
 
     private var version: String {
         Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
@@ -101,10 +101,9 @@ private struct GeneralPage: View {
             }
 
             Section {
-                Toggle("Open at login", isOn: $opensAtLogin)
-                    .onChange(of: opensAtLogin) { _, newValue in
-                        SISettingsSupport.opensAtLogin = newValue
-                    }
+                Toggle("Open at login", isOn: Binding(
+                    get: { model.opensAtLogin },
+                    set: { model.setOpensAtLogin($0) }))
                 Toggle("Show in menu bar", isOn: $showsMenuBarIcon)
             } footer: {
                 if !showsMenuBarIcon {

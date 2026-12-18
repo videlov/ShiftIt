@@ -29,7 +29,7 @@
 "Open System Settings" = "Open System Settings";
 "Quit" = "Quit";
 
-"Start ShiftIt automatically?" = "Start ShiftIt automatically?";
-"Would you like to have ShiftIt automatically started at a login time?" = "Would you like to have ShiftIt automatically started at a login time?";
-"Yes" = "Yes";
-"No" = "No";
+"Open ShiftIt at login?" = "Open ShiftIt at login?";
+"FIRST_LAUNCH_INFORMATIVE_TEXT" = "ShiftIt's shortcuts work only while it runs. You can change this later in Settings → General.";
+"Open at Login" = "Open at Login";
+"Not Now" = "Not Now";

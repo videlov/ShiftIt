@@ -19,6 +19,7 @@
 import AppKit
 import Carbon.HIToolbox
 import Combine
+import ServiceManagement
 
 /// A ShiftIt action as the status menu and the Settings window show it.
 struct ShiftItActionInfo: Identifiable, Hashable {
@@ -192,6 +193,8 @@ final class SettingsModel: ObservableObject {
     @Published private(set) var recordingFlags: NSEvent.ModifierFlags = []
     /// Set for a moment after a key without Command, Option or Control was typed.
     @Published private(set) var rejectedAction: String?
+    /// Open at login: on while ShiftIt is its own login item, or while macOS waits for the user's approval.
+    @Published private(set) var opensAtLogin = LoginItem.isEnabled
 
     private var eventMonitor: Any?
     private var hotKeyModeToken: UnsafeMutableRawPointer?
@@ -204,6 +207,7 @@ final class SettingsModel: ObservableObject {
     }
 
     func reload() {
+        opensAtLogin = LoginItem.isEnabled
         let defaults = UserDefaults.standard
         var loaded: [String: Shortcut] = [:]
         for action in ShiftItActions.all {
@@ -287,6 +291,11 @@ final class SettingsModel: ObservableObject {
         }
     }
 
+    func setOpensAtLogin(_ enabled: Bool) {
+        LoginItem.setEnabled(enabled)
+        opensAtLogin = LoginItem.isEnabled
+    }
+
     func stopRecording() {
         guard recordingAction != nil else { return }
 
@@ -350,6 +359,31 @@ final class SettingsModel: ObservableObject {
             if self?.rejectedAction == actionID {
                 self?.rejectedAction = nil
             }
+        }
+    }
+}
+
+/// Open at login, as a login item of the app itself (System Settings → General → Login Items).
+@objc(SILoginItem)
+final class LoginItem: NSObject {
+    /// Also on while the user switched ShiftIt off in System Settings and macOS waits for their approval.
+    @objc static var isEnabled: Bool {
+        let status = SMAppService.mainApp.status
+        return status == .enabled || status == .requiresApproval
+    }
+
+    @discardableResult
+    @objc static func setEnabled(_ enabled: Bool) -> Bool {
+        do {
+            if enabled {
+                try SMAppService.mainApp.register()
+            } else {
+                try SMAppService.mainApp.unregister()
+            }
+            return true
+        } catch {
+            NSLog("ShiftIt: could not %@ the login item: %@", enabled ? "add" : "remove", error.localizedDescription)
+            return false
         }
     }
 }
