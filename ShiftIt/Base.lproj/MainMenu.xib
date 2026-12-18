@@ -55,29 +55,29 @@
                     <modifierMask key="keyEquivalentModifierMask" control="YES" option="YES" command="YES"/>
                 </menuItem>
                 <menuItem isSeparatorItem="YES" id="qWg-NF-P0c"/>
-                <menuItem title="Left Third Top" tag="2009" keyEquivalent="u" id="bYc-Bv-i87" userLabel="Left Third Top">
+                <menuItem title="Top Left Sixth" tag="2009" keyEquivalent="u" id="bYc-Bv-i87" userLabel="Top Left Sixth">
                     <modifierMask key="keyEquivalentModifierMask" control="YES" option="YES" command="YES"/>
                 </menuItem>
-                <menuItem title="Left Third Bottom" tag="2010" keyEquivalent="j" id="rsR-hX-aGC" userLabel="Left Third Bottom">
+                <menuItem title="Top Center Sixth" tag="2011" keyEquivalent="i" id="Kde-dw-26m" userLabel="Top Center Sixth">
                     <modifierMask key="keyEquivalentModifierMask" control="YES" option="YES" command="YES"/>
                 </menuItem>
-                <menuItem title="Center Third Top" tag="2011" keyEquivalent="i" id="Kde-dw-26m" userLabel="Center Third Top">
+                <menuItem title="Top Right Sixth" tag="2013" keyEquivalent="o" id="jxH-mM-wG5" userLabel="Top Right Sixth">
                     <modifierMask key="keyEquivalentModifierMask" control="YES" option="YES" command="YES"/>
                 </menuItem>
-                <menuItem title="Center Third Bottom" tag="2012" keyEquivalent="k" id="UKu-YS-Z99" userLabel="Center Third Bottom">
+                <menuItem title="Bottom Left Sixth" tag="2010" keyEquivalent="j" id="rsR-hX-aGC" userLabel="Bottom Left Sixth">
                     <modifierMask key="keyEquivalentModifierMask" control="YES" option="YES" command="YES"/>
                 </menuItem>
-                <menuItem title="Right Third Top" tag="2013" keyEquivalent="o" id="jxH-mM-wG5" userLabel="Right Third Top">
+                <menuItem title="Bottom Center Sixth" tag="2012" keyEquivalent="k" id="UKu-YS-Z99" userLabel="Bottom Center Sixth">
                     <modifierMask key="keyEquivalentModifierMask" control="YES" option="YES" command="YES"/>
                 </menuItem>
-                <menuItem title="Right Third Bottom" tag="2014" keyEquivalent="l" id="GEI-WN-flk" userLabel="Right Third Bottom">
+                <menuItem title="Bottom Right Sixth" tag="2014" keyEquivalent="l" id="GEI-WN-flk" userLabel="Bottom Right Sixth">
                     <modifierMask key="keyEquivalentModifierMask" control="YES" option="YES" command="YES"/>
                 </menuItem>
                 <menuItem isSeparatorItem="YES" id="lzs-6S-vAY"/>
                 <menuItem title="Center" tag="2018" keyEquivalent="c" id="537">
                     <modifierMask key="keyEquivalentModifierMask" control="YES" option="YES" command="YES"/>
                 </menuItem>
-                <menuItem title="Toggle Zoom" tag="2019" keyEquivalent="z" id="791">
+                <menuItem title="Zoom" tag="2019" keyEquivalent="z" id="791">
                     <modifierMask key="keyEquivalentModifierMask" control="YES" option="YES" command="YES"/>
                 </menuItem>
                 <menuItem title="Maximize" tag="2020" keyEquivalent="m" id="792">
@@ -87,17 +87,17 @@
                     <modifierMask key="keyEquivalentModifierMask" control="YES" option="YES" command="YES"/>
                 </menuItem>
                 <menuItem isSeparatorItem="YES" id="538"/>
-                <menuItem title="Increase" tag="2022" keyEquivalent="=" id="786">
+                <menuItem title="Make Larger" tag="2022" keyEquivalent="=" id="786">
                     <modifierMask key="keyEquivalentModifierMask" control="YES" option="YES" command="YES"/>
                 </menuItem>
-                <menuItem title="Reduce" tag="2023" keyEquivalent="-" id="787">
+                <menuItem title="Make Smaller" tag="2023" keyEquivalent="-" id="787">
                     <modifierMask key="keyEquivalentModifierMask" control="YES" option="YES" command="YES"/>
                 </menuItem>
                 <menuItem isSeparatorItem="YES" id="788"/>
-                <menuItem title="Next Screen" tag="2024" keyEquivalent="n" id="794">
+                <menuItem title="Next Display" tag="2024" keyEquivalent="n" id="794">
                     <modifierMask key="keyEquivalentModifierMask" control="YES" option="YES" command="YES"/>
                 </menuItem>
-                <menuItem title="Previous Screen" tag="2025" keyEquivalent="p" id="URi-Kh-uDb">
+                <menuItem title="Previous Display" tag="2025" keyEquivalent="p" id="URi-Kh-uDb">
                     <modifierMask key="keyEquivalentModifierMask" control="YES" option="YES" command="YES"/>
                 </menuItem>
                 <menuItem isSeparatorItem="YES" id="793"/>

@@ -298,9 +298,9 @@ private struct ResizePage: View {
                     PercentSetting(title: "Size", value: $screenDelta, range: 0.25...100)
                 }
             } header: {
-                Text("Increase and Reduce")
+                Text("Make Larger and Make Smaller")
             } footer: {
-                Text("How much the Increase and Reduce shortcuts grow or shrink the window each time.")
+                Text("How much Make Larger and Make Smaller change the size of the window each time.")
                     .formFooter()
             }
         }
