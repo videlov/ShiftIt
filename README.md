@@ -33,7 +33,7 @@ To change a shortcut, choose Settings… in the menu, then Shortcuts. Click a sh
 
 <img src="docs/settings-shortcuts.png" width="652" alt="Settings, Shortcuts: the actions in groups, each with its shortcut"/>
 
-ShiftIt moves the windows of most apps. It also has a driver for X11 apps in XQuartz, which hasn't been tested with ShiftIt 2.
+ShiftIt moves the windows of most apps, and those of X11 apps in XQuartz too: see the [FAQ](#does-shiftit-move-the-windows-of-x11-apps).
 
 ## Install
 
@@ -75,6 +75,10 @@ then open ShiftIt and switch it on again when it asks. macOS ties the permission
 ##### The window didn't end up where I expected. Why?
 
 ShiftIt moves windows through the Accessibility features of macOS, and apps react to it differently. Some, such as Terminal, change their size only in steps, so the window stops short of the screen's edge: Settings → Anchors moves such windows onto the edge. If that isn't it, please [open an issue](https://github.com/videlov/ShiftIt/issues) and attach a debug log, which Settings → Advanced writes.
+
+##### Does ShiftIt move the windows of X11 apps?
+
+Yes, those in [XQuartz](https://www.xquartz.org), with every action but Zoom and Toggle Full Screen, which X11 windows don't have. ShiftIt reaches XQuartz through the display that XQuartz sets up when you log in, so after installing XQuartz, log out and in again, as its installer asks. Tested with XQuartz 2.8.7 on macOS 27.2.1.
 
 ## Build
 
