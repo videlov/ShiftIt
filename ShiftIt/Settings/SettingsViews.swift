@@ -106,9 +106,15 @@ private struct GeneralPage: View {
                     set: { model.setOpensAtLogin($0) }))
                 Toggle("Show in menu bar", isOn: $showsMenuBarIcon)
             } footer: {
-                // always shown: the page keeps its height, and it says how to get back before the icon goes
-                Text("While the icon is hidden, open ShiftIt again in the Finder to show this window.")
-                    .formFooter()
+                // always one line, so that the page keeps its height: the icon note says how to get back
+                // before the icon goes, unless macOS waits for the user's approval of the login item
+                if model.loginItemStatus == .requiresApproval {
+                    Text("Allow ShiftIt in System Settings → General → Login Items & Extensions.")
+                        .formFooter()
+                } else {
+                    Text("While the icon is hidden, open ShiftIt again in the Finder to show this window.")
+                        .formFooter()
+                }
             }
 
             Section {

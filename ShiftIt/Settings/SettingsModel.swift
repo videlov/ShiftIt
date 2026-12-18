@@ -193,8 +193,13 @@ final class SettingsModel: ObservableObject {
     @Published private(set) var recordingFlags: NSEvent.ModifierFlags = []
     /// Set for a moment after a key without Command, Option or Control was typed.
     @Published private(set) var rejectedAction: String?
+    /// ShiftIt's own login item: on, off, or waiting for the user's approval in System Settings.
+    @Published private(set) var loginItemStatus = SMAppService.mainApp.status
+
     /// Open at login: on while ShiftIt is its own login item, or while macOS waits for the user's approval.
-    @Published private(set) var opensAtLogin = LoginItem.isEnabled
+    var opensAtLogin: Bool {
+        loginItemStatus == .enabled || loginItemStatus == .requiresApproval
+    }
 
     private var eventMonitor: Any?
     private var hotKeyModeToken: UnsafeMutableRawPointer?
@@ -207,7 +212,7 @@ final class SettingsModel: ObservableObject {
     }
 
     func reload() {
-        opensAtLogin = LoginItem.isEnabled
+        loginItemStatus = SMAppService.mainApp.status
         let defaults = UserDefaults.standard
         var loaded: [String: Shortcut] = [:]
         for action in ShiftItActions.all {
@@ -293,7 +298,7 @@ final class SettingsModel: ObservableObject {
 
     func setOpensAtLogin(_ enabled: Bool) {
         LoginItem.setEnabled(enabled)
-        opensAtLogin = LoginItem.isEnabled
+        loginItemStatus = SMAppService.mainApp.status
     }
 
     func stopRecording() {
@@ -363,7 +368,7 @@ final class SettingsModel: ObservableObject {
     }
 }
 
-/// Open at login, as a login item of the app itself (System Settings → General → Login Items).
+/// Open at login, as a login item of the app itself (System Settings → General → Login Items & Extensions).
 @objc(SILoginItem)
 final class LoginItem: NSObject {
     /// Also on while the user switched ShiftIt off in System Settings and macOS waits for their approval.

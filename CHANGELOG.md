@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- **Open at login:** while macOS waits for you to allow ShiftIt's login item, Settings → General says where: System Settings → General → Login Items & Extensions. The note on the hidden icon makes room for it, so the page keeps its height.
+
 ## 2.1.0 (2026-12-18)
 
 ### New

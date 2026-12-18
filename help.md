@@ -94,7 +94,7 @@ Choose Settings… in the menu, or open ShiftIt again, for example in the Finder
 
 <img src="docs/settings-general.png" width="652" alt="Settings, General: ShiftIt's icon and version, Open at login, Show in menu bar with a note on how to show Settings while the icon is hidden, Cycle sizes when repeating an action, ShiftIt on GitHub and Quit ShiftIt"/>
 
-- **Open at login:** opens ShiftIt when you log in, so that its shortcuts work. System Settings → General → Login Items lists it as ShiftIt.
+- **Open at login:** opens ShiftIt when you log in, so that its shortcuts work. System Settings → General → Login Items & Extensions lists it as ShiftIt. While macOS waits for you to allow it there, the note under the switch says so.
 - **Show in menu bar:** shows ShiftIt's icon and its menu in the menu bar. While the icon is hidden, the shortcuts still work, and opening ShiftIt again, for example in the Finder, shows Settings.
 - **Cycle sizes when repeating an action:** pressing the shortcut for Left, Right, Top or Bottom again switches the window between half, a third and two thirds of the screen.
 - **ShiftIt on GitHub** opens this project's page, and **Quit ShiftIt** quits ShiftIt.
