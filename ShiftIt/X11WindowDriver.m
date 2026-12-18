@@ -101,6 +101,10 @@ typedef BOOL(^ExecWithDisplayBlock)(Display *, NSError **);
 static BOOL execWithDisplay_(ExecWithDisplayBlock block, NSError ** error) {
     Display *dpy = XOpenDisplayRef(NULL);
     if (!dpy) {
+        if (error) {
+            const char *name = getenv("DISPLAY");
+            *error = SICreateError(kX11WindowDriverErrorCode, @"Unable to open the X11 display (DISPLAY: %s)", name ? name : "not set");
+        }
 		return NO;
 	}
 
@@ -342,10 +346,21 @@ static BOOL execWithDisplay_(ExecWithDisplayBlock block, NSError ** error) {
 - (BOOL) findFocusedWindow:(id<SIWindow> *)window withInfo:(SIWindowInfo *)windowInfo error:(NSError **)error {
 	FMTAssertNotNil(error);
 
-    Window __block * windowRef;
+    // Only the windows of an X11 server are this driver's: XQuartz (org.xquartz.X11, before that
+    // org.macosforge.xquartz.X11) or MacPorts' X11.app (org.macports.X11). For any other window the
+    // display would only name XQuartz's own active window, and connecting to it starts XQuartz
+    // through launchd when it isn't running.
+    NSString *owner = [[NSRunningApplication runningApplicationWithProcessIdentifier:[windowInfo pid]] bundleIdentifier];
+    if (![owner hasSuffix:@".X11"]) {
+        *error = SICreateError(kX11WindowDriverErrorCode, @"The front window isn't an X11 window (its app: %@)", owner);
+        return NO;
+    }
+
+    // stays NULL unless the display names an active window
+    Window __block *windowRef = NULL;
 
     // find the focused window
-    execWithDisplay_(^BOOL(Display *dpy, NSError **nestedError) {
+    BOOL found = execWithDisplay_(^BOOL(Display *dpy, NSError **nestedError) {
         Window root = DefaultRootWindow(dpy);
 
         // following are for the params that are not used
@@ -353,16 +368,20 @@ static BOOL execWithDisplay_(ExecWithDisplayBlock block, NSError ** error) {
         unsigned long not_used_long;
 
         Atom actual_type = 0;
+        unsigned long count = 0;
         unsigned char *prop_return = NULL;
 
         if(XGetWindowPropertyRef(dpy, root, XInternAtomRef(dpy, "_NET_ACTIVE_WINDOW", False), 0, 0x7fffffff, False,
-                                 XA_WINDOW, &actual_type, &not_used_int, &not_used_long, &not_used_long,
+                                 XA_WINDOW, &actual_type, &not_used_int, &count, &not_used_long,
                                  &prop_return) != Success) {
             *nestedError = SICreateError(kX11WindowDriverErrorCode, @"Unable to get active window (XGetWindowProperty)");
             return NO;
         }
 
-        if (prop_return == NULL || *((Window *) prop_return) == 0) {
+        if (prop_return == NULL || actual_type != XA_WINDOW || count == 0 || *((Window *) prop_return) == 0) {
+            if (prop_return) {
+                XFreeRef(prop_return);
+            }
             *nestedError = SICreateError(kX11WindowDriverErrorCode, @"No X11 active window found");
             return NO;
         }
@@ -371,8 +390,11 @@ static BOOL execWithDisplay_(ExecWithDisplayBlock block, NSError ** error) {
         return YES;
     }, error);
 
-    // verify that this is the window that we were asked to find
-
+    // An X11Window frees its reference when it goes away, so there is none without a window: before,
+    // a display that couldn't be opened left windowRef unset, and freeing it crashed ShiftIt.
+    if (!found || windowRef == NULL) {
+        return NO;
+    }
 
     *window = [[[X11Window alloc] initWithRef:windowRef driver:self] autorelease];
 
@@ -459,7 +481,9 @@ static BOOL execWithDisplay_(ExecWithDisplayBlock block, NSError ** error) {
 
 
 - (void) freeWindow_:(Window *)windowRef {
-    XFreeRef(windowRef);
+    if (windowRef) {
+        XFreeRef(windowRef);
+    }
 }
 
 

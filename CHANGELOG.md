@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- **X11 apps:** ShiftIt no longer crashes when it can't reach the display of XQuartz, as when it started after XQuartz was installed but before you logged out and in again. And its X11 driver now takes only the windows of XQuartz. Before, it also tried other apps' windows that the Accessibility driver couldn't find, and connecting to the display for them could start XQuartz.
+
 ## 2.1.1 (2026-12-18)
 
 ### Changed
